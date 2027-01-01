@@ -1,0 +1,145 @@
+{
+  "kourier": "88496ac8-5d25-5695-9834-ebe7946368de",
+  "process": "[bpmn]\n----\nprocess: k:MailTriage[Mail triage] @id=mail-triage\n  pool kourier: Kourier\n    start arrives: Message arrives\n      then recommend\n    task recommend: Services recommend\n      then needed\n    exclusive needed: Is a person needed?\n      then recommend when \"another round\"\n      then carry when \"no person is needed\"\n      then decide otherwise\n    user task decide: Person decides\n      then recommend when \"asked again\"\n      then finished when \"dismissed\"\n      then carry otherwise\n    task carry: Decision is carried out\n      then finished\n    end finished: Finished\nlayout:\n  kourier at 0,0 size 800x210\n  arrives at 66,94\n  recommend at 134,70\n  needed at 284,87 label 314,136 66x28\n  decide at 384,70\n  carry at 554,70\n  finished at 720,94\n  arrives then recommend: 102,112 134,112\n  recommend then needed: 244,112 284,112\n  needed then recommend: 309,87 309,50 189,50 189,70 label 204,33 90x14\n  needed then carry: 309,137 309,184 609,184 609,154 label 400,167 130x14\n  needed then decide: 334,112 384,112\n  decide then recommend: 414,70 414,24 164,24 164,70 label 250,7 80x14\n  decide then finished: 439,70 439,50 738,50 738,94 label 550,33 80x14\n  decide then carry: 494,112 554,112\n  carry then finished: 664,112 720,112\n----\n",
+  "steps": [
+    {
+      "step": "arrives",
+      "state": "done",
+      "at": "2026-12-31T17:30:00.577Z"
+    },
+    {
+      "step": "recommend",
+      "state": "done"
+    },
+    {
+      "step": "needed",
+      "state": "done"
+    },
+    {
+      "step": "decide",
+      "state": "done",
+      "at": "2026-12-31T19:30:00.081Z",
+      "how": "chose"
+    },
+    {
+      "step": "carry",
+      "state": "here"
+    },
+    {
+      "step": "finished",
+      "state": "ahead"
+    }
+  ],
+  "took": {
+    "from": "decide",
+    "to": "carry",
+    "word": "reply needed"
+  },
+  "note": "Kourier does not change the mailbox yet, so the message is still where it was.",
+  "personCanSayDone": true,
+  "decision": "Reply needed",
+  "doneWord": "Replied",
+  "trail": [
+    {
+      "at": "2026-12-31T17:30:00.577Z",
+      "act": "arrived",
+      "timed": true,
+      "station": "desk",
+      "role": "mail-adapter",
+      "person": false,
+      "values": []
+    },
+    {
+      "at": "2026-12-31T19:30:00.079Z",
+      "act": "recommended",
+      "timed": true,
+      "station": "desk",
+      "role": "scoring",
+      "person": false,
+      "values": [
+        "Archive mail"
+      ]
+    },
+    {
+      "at": "2026-12-31T19:30:00.080Z",
+      "act": "asked-person",
+      "timed": false,
+      "station": "desk",
+      "role": "kernel",
+      "person": false,
+      "values": [],
+      "round": 1
+    },
+    {
+      "at": "2026-12-31T19:30:00.080Z",
+      "act": "moved",
+      "timed": false,
+      "listed": "waiting"
+    },
+    {
+      "at": "2026-12-31T19:30:00.081Z",
+      "act": "chose",
+      "timed": true,
+      "station": "desk",
+      "role": "curator",
+      "person": true,
+      "values": [
+        "Reply needed"
+      ]
+    },
+    {
+      "at": "2026-12-31T19:40:00.079Z",
+      "act": "scored",
+      "timed": true,
+      "station": "desk",
+      "role": "scoring",
+      "person": false,
+      "values": [
+        "Reply needed"
+      ]
+    },
+    {
+      "at": "2026-12-31T19:40:00.080Z",
+      "act": "returned-choice",
+      "timed": false,
+      "station": "desk",
+      "role": "kernel",
+      "person": false,
+      "values": [
+        "Reply needed"
+      ],
+      "round": 2
+    },
+    {
+      "at": "2026-12-31T19:42:00.079Z",
+      "act": "accepted-own-choice",
+      "timed": true,
+      "station": "desk",
+      "role": "curator",
+      "person": false,
+      "values": [
+        "Reply needed"
+      ]
+    },
+    {
+      "at": "2026-12-31T19:42:00.080Z",
+      "act": "decided",
+      "timed": false,
+      "station": "desk",
+      "role": "kernel",
+      "person": false,
+      "values": [
+        "Reply needed"
+      ],
+      "round": 3
+    },
+    {
+      "at": "2026-12-31T19:42:00.080Z",
+      "act": "moved",
+      "timed": false,
+      "listed": "decided",
+      "disposition": "reply-needed",
+      "name": "Reply needed"
+    }
+  ]
+}

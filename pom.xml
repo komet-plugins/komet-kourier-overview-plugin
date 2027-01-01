@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.1.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+    <modelVersion>4.1.0</modelVersion>
+
+    <parent>
+        <groupId>network.ike.platform</groupId>
+        <artifactId>ike-parent</artifactId>
+        <version>247</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>network.ike.komet</groupId>
+    <artifactId>komet-kourier-overview-plugin</artifactId>
+    <version>1-kourier-overview-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>Komet Kourier Overview Plugin</name>
+    <description>
+        An overview of kouriers in Komet: a card of a journal that shows where each kourier is, how
+        long it has waited and for whom, what keeps it from going on, and what persons chose beside
+        what its process names.
+    </description>
+    <url>https://ike.network/komet-kourier-overview-plugin/</url>
+    <inceptionYear>2026</inceptionYear>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <organization>
+        <name>IKE Network</name>
+        <url>https://ike.network</url>
+    </organization>
+
+    <scm>
+        <connection>scm:git:https://github.com/komet-plugins/komet-kourier-overview-plugin.git</connection>
+        <developerConnection>scm:git:git@github.com:komet-plugins/komet-kourier-overview-plugin.git</developerConnection>
+        <url>https://github.com/komet-plugins/komet-kourier-overview-plugin</url>
+        <tag>HEAD</tag>
+    </scm>
+
+    <!-- Required: ike-parent's enforcer fails an inheriting project whose effective site URL still
+         starts with https://ike.network/ike-platform/ while its groupId is not network.ike.platform. -->
+    <distributionManagement>
+        <site>
+            <id>ike-site</id>
+            <url>https://ike.network/komet-kourier-overview-plugin/</url>
+        </site>
+    </distributionManagement>
+
+    <!-- Snapshots of the IKE starter set resolve through here on a machine whose settings
+         enable no snapshot repository, such as the test agent. -->
+    <repositories>
+        <repository>
+            <id>tinkar-nexus</id>
+            <url>https://nexus.tinkar.org/repository/ike-public/</url>
+            <releases><enabled>true</enabled></releases>
+            <snapshots><enabled>true</enabled></snapshots>
+        </repository>
+    </repositories>
+
+    <properties>
+        <!-- Main-line Komet BOM; manages the Komet, tinkar-core and JavaFX versions. Matches ike-komet-wsr. -->
+        <komet-bom.version>3.0.12-kourier-overview-SNAPSHOT</komet-bom.version>
+        <!-- The command line of a station and the list of a person's stations (IKE-Network/ike-kourier).
+             komet-desktop stages the same version into plugins/ when its kourier profile is on. -->
+        <ike-kourier.version>1-SNAPSHOT</ike-kourier.version>
+        <!-- The station program, for the tests. The same version, but a dated one has a number of its own. -->
+        <ike-kourier-mail.version>${ike-kourier.version}</ike-kourier-mail.version>
+        <!-- The card for a decision, a member of the same working set. -->
+        <komet-kourier-plugin.version>1-kourier-overview-SNAPSHOT</komet-kourier-plugin.version>
+        <!-- JSON, at the version the curator's view is built with; komet-desktop stages it. -->
+        <kourier-jackson.version>3.1.4</kourier-jackson.version>
+        <!-- The data the integration tests load. -->
+        <ike-starter-set.version>1-SNAPSHOT</ike-starter-set.version>
+        <test.excludedGroups>external</test.excludedGroups>
+        <tests.forkCount>0.5C</tests.forkCount>
+        <!-- The unit tests' JVM options, which ike-parent's surefire argLine takes in: JavaFX logs
+             through JUL, which goes to stderr unless log4j's JUL manager takes it, as it does in
+             the integration tests; the core adapter honors the JUnit provider's setLevel call. -->
+        <argLine>-Djava.util.logging.manager=org.apache.logging.log4j.jul.LogManager -Dlog4j.jul.LoggerAdapter=org.apache.logging.log4j.jul.CoreLoggerAdapter</argLine>
+        <java.version>27</java.version>
+        <!-- The nid build check (tinkar-core nid-check, IKE-Network/ike-issues#1244). -->
+        <nid-check.report>error</nid-check.report>
+        <nid-check.allow></nid-check.allow>
+        <javac.maxwarns>10000</javac.maxwarns>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>dev.ikm.komet</groupId>
+                <artifactId>komet-bom</artifactId>
+                <version>3.0.12-kourier-overview-SNAPSHOT</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- The Kourier card: which folder the stations are under, and the card this one opens for a
+             decision (module komet.kourier). -->
+        <dependency>
+            <groupId>network.ike.komet</groupId>
+            <artifactId>komet-kourier-plugin</artifactId>
+            <version>${komet-kourier-plugin.version}</version>
+        </dependency>
+        <!-- How a station's command is run (module network.ike.kourier.curator.view) and how a
+             station is named (module network.ike.kourier.plugin). Neither is in Komet's boot image:
+             komet-desktop stages both, and the JSON library the stations' answers are read with,
+             into plugins/ beside this plugin. -->
+        <dependency>
+            <groupId>network.ike.kourier</groupId>
+            <artifactId>ike-kourier-plugin</artifactId>
+            <version>${ike-kourier.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>network.ike.kourier</groupId>
+            <artifactId>ike-kourier-curator</artifactId>
+            <version>${ike-kourier.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${kourier-jackson.version}</version>
+        </dependency>
+        <!-- The card: the host card of a journal and the provider the journal's add menu reads
+             (knowledge-layout), the preferences a card is made and restored from, and JavaFX.
+             All managed by komet-bom and in Komet's boot image. -->
+        <dependency>
+            <groupId>dev.ikm.komet</groupId>
+            <artifactId>knowledge-layout</artifactId>
+        </dependency>
+        <!-- The journal's workspace, for the properties a card asks for its opening size by. -->
+        <dependency>
+            <groupId>dev.ikm.komet</groupId>
+            <artifactId>kview</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.ikm.komet</groupId>
+            <artifactId>preferences</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.ikm.komet</groupId>
+            <artifactId>framework</artifactId>
+        </dependency>
+        <!-- The event bus of a journal, on which the card asks for the card a decision is made in. -->
+        <dependency>
+            <groupId>dev.ikm.tinkar</groupId>
+            <artifactId>events</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+        </dependency>
+
+        <!-- Tests: headless JavaFX (Monocle), JUnit, the memory-only store a card's view context
+             needs, and the shared test logging configuration. The store providers ship only
+             module-info provides, so the class-path test run finds them through
+             META-INF/services in src/test/resources. -->
+        <dependency>
+            <groupId>one.jpro.platform.jpms</groupId>
+            <artifactId>openjfx-monocle</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>dev.ikm.tinkar</groupId>
+            <artifactId>data-spinedarray64-provider</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>dev.ikm.tinkar</groupId>
+            <artifactId>entity-provider</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>dev.ikm.tinkar</groupId>
+            <artifactId>executor-provider</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>dev.ikm.tinkar</groupId>
+            <artifactId>test-logging</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- log4j's JUL manager, which the test JVMs install: JavaFX logs through JUL. -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-jul</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- The station itself (IKE-Network/ike-kourier), for the tests only: they create a real
+             station in a folder of their own, send it invented messages, and let the card read
+             it through the station's command, as it reads a person's station. The core stands
+             before the station program: a build of 2026-12-31 or older has the program in the core. -->
+        <dependency>
+            <groupId>network.ike.kourier</groupId>
+            <artifactId>ike-kourier-core</artifactId>
+            <version>${ike-kourier.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>network.ike.kourier</groupId>
+            <artifactId>ike-kourier-mail</artifactId>
+            <version>${ike-kourier-mail.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludedGroups>${test.excludedGroups}</excludedGroups>
+                    <forkCount>${tests.forkCount}</forkCount>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <parameters>true</parameters>
+                    <!-- The nid build check (tinkar-core nid-check, IKE-Network/ike-issues#1244). -->
+                    <compilerArgs combine.children="append">
+                        <arg>-Xplugin:NidCheck report=${nid-check.report} allow=${nid-check.allow}</arg>
+                        <arg>-Xmaxwarns</arg>
+                        <arg>${javac.maxwarns}</arg>
+                    </compilerArgs>
+                    <annotationProcessorPathsUseDepMgmt>true</annotationProcessorPathsUseDepMgmt>
+                    <annotationProcessorPaths combine.children="append">
+                        <path>
+                            <groupId>dev.ikm.tinkar</groupId>
+                            <artifactId>nid-check</artifactId>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <!-- Copy the IKE starter set into target/data so the integration tests can load it
+                 into an ephemeral store, as the other Komet plugins do. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-starter-data</id>
+                        <phase>process-test-resources</phase>
+                        <goals>
+                            <goal>copy</goal>
+                        </goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>network.ike.foundation</groupId>
+                                    <artifactId>ike-starter-set</artifactId>
+                                    <version>${ike-starter-set.version}</version>
+                                    <classifier>reasoned-pb</classifier>
+                                    <type>zip</type>
+                                    <overWrite>false</overWrite>
+                                    <outputDirectory>${project.build.directory}/data</outputDirectory>
+                                    <destFileName>ike-starter-set-reasoned-pb.zip</destFileName>
+                                </artifactItem>
+                            </artifactItems>
+                            <stripVersion>true</stripVersion>
+                            <outputDirectory>${project.build.directory}/data</outputDirectory>
+                            <overWriteReleases>false</overWriteReleases>
+                            <overWriteSnapshots>false</overWriteSnapshots>
+                            <overWriteIfNewer>true</overWriteIfNewer>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Failsafe runs the *IT suite: a card in a journal's window needs a store, so these
+                 load the IKE starter set into a memory-only one. JavaFX logs through JUL, which
+                 log4j's JUL manager keeps off stderr; the core adapter honors the JUnit
+                 provider's Logger.setLevel call. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                        <configuration>
+                            <forkCount>${tests.forkCount}</forkCount>
+                            <includes>
+                                <include>**/*IT.java</include>
+                            </includes>
+                            <excludedGroups>${test.excludedGroups}</excludedGroups>
+                            <argLine>
+                                @{failsafeArgLine}
+                                --enable-preview
+                                --add-modules jdk.incubator.vector
+                                -Dorg.apache.lucene.vectorization.upperJavaFeatureVersion=27
+                                --enable-native-access=ALL-UNNAMED
+                                --sun-misc-unsafe-memory-access=allow
+                                -Djava.util.logging.manager=org.apache.logging.log4j.jul.LogManager
+                                -Dlog4j.jul.LoggerAdapter=org.apache.logging.log4j.jul.CoreLoggerAdapter
+                                --add-opens java.base/java.lang=ALL-UNNAMED
+                                --add-opens java.base/java.util=ALL-UNNAMED
+                                --add-opens java.base/java.lang.reflect=ALL-UNNAMED
+                                --add-opens java.base/java.io=ALL-UNNAMED
+                            </argLine>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>external</id>
+            <properties>
+                <test.excludedGroups/>
+            </properties>
+        </profile>
+    </profiles>
+</project>

@@ -1,0 +1,679 @@
+/*
+ * Copyright © 2026 Knowledge Graphlet / IKE Network
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* The Kourier Overview. The colours whose names begin with -uc- are those of Komet's trays (kview.css,
+   .unpublished-changes-container). The blues of the aging report are one hue from light to dark, and
+   each has its number printed on it; nothing here is told by colour alone. */
+
+.overview-bar {
+    -fx-alignment: center-left;
+    -fx-spacing: 10;
+    -fx-padding: 10 14 10 14;
+}
+
+.overview-bar .nav-toggle {
+    -fx-pref-width: -1; /* as wide as its name: six of 90px do not fit in a narrow card */
+    -fx-padding: 0.333333em 0.75em 0.333333em 0.75em;
+}
+
+/* ---- The numbers ---- */
+
+.overview-tiles {
+    -fx-spacing: 8;
+    -fx-padding: 0 14 10 14;
+}
+
+.overview-tile {
+    -fx-alignment: center-left;
+    -fx-background-color: -uc-line, -uc-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 8 12 8 12;
+    -fx-cursor: hand;
+}
+
+.overview-tile:hover {
+    -fx-background-color: -uc-line, -uc-hover;
+}
+
+.overview-tile:selected {
+    -fx-background-color: -uc-primary, -uc-selected;
+}
+
+.overview-tile:focused {
+    -fx-background-color: -uc-primary, -uc-surface;
+    -fx-background-insets: 0, 2;
+}
+
+.overview-tile:selected:focused {
+    -fx-background-color: -uc-primary, -uc-selected;
+}
+
+.overview-tile-name {
+    -fx-text-fill: -uc-text-pattern;
+    -fx-graphic-text-gap: 5;
+}
+
+.overview-tile-number {
+    -fx-font-size: 2em; /* 24px */
+    -fx-font-family: "Noto Sans SemiBold";
+    -fx-text-fill: -uc-text;
+}
+
+.overview-tile-longest {
+    -fx-font-size: 0.916667em; /* 11px */
+    -fx-text-fill: -uc-text-muted;
+}
+
+.overview-tile:selected .overview-tile-longest {
+    -fx-text-fill: -uc-text-pattern; /* the muted grey is too pale on this blue */
+}
+
+/* ---- Words ---- */
+
+.kourier-overview .hyperlink {
+    -fx-text-fill: -uc-primary-hover; /* the darker blue, which small words need */
+}
+
+.overview-text {
+    -fx-text-fill: -uc-text;
+}
+
+.overview-subject,
+.overview-strong {
+    -fx-font-family: "Noto Sans SemiBold";
+}
+
+.overview-detail {
+    -fx-font-size: 0.916667em; /* 11px */
+    -fx-text-fill: -uc-text-muted;
+}
+
+.overview-head {
+    -fx-font-size: 1.083333em; /* 13px */
+    -fx-font-family: "Noto Sans SemiBold";
+    -fx-padding: 8 0 2 0;
+}
+
+.overview-notes {
+    -fx-padding: 0 14 10 14;
+}
+
+.overview-note {
+    -fx-text-fill: -uc-text;
+    -fx-graphic-text-gap: 6;
+}
+
+.overview-warning {
+    -fx-background-color: #DC3C3D;
+    -fx-shape: "M8 1.5L15 14L1 14ZM7.2 6L7.2 10L8.8 10L8.8 6ZM7.2 11L7.2 12.6L8.8 12.6L8.8 11Z";
+    -fx-min-width: 12;
+    -fx-pref-width: 12;
+    -fx-max-width: 12;
+    -fx-min-height: 11;
+    -fx-pref-height: 11;
+    -fx-max-height: 11;
+}
+
+.overview-mark {
+    -fx-font-size: 0.916667em; /* 11px */
+    -fx-text-fill: -uc-text;
+    -fx-background-radius: 9;
+    -fx-padding: 1 8 1 8;
+    -fx-graphic-text-gap: 4;
+}
+
+.overview-mark-stuck {
+    -fx-background-color: #FDECEC;
+}
+
+.overview-mark-near {
+    -fx-background-color: #FEF3D7;
+}
+
+.overview-mark-picked {
+    -fx-background-color: -uc-line, -uc-surface;
+    -fx-background-insets: 0, 1;
+}
+
+/* ---- Lists ---- */
+
+.overview-narrowed {
+    -fx-padding: 6 14 6 14;
+    -fx-background-color: -uc-surface-tint;
+}
+
+.overview-only {
+    -fx-text-fill: -uc-text;
+    -fx-font-family: "Noto Sans SemiBold";
+}
+
+.kourier-overview .split-pane {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: -uc-line;
+    -fx-border-width: 1 0 0 0;
+}
+
+.kourier-overview .split-pane-divider {
+    -fx-background-color: -uc-line;
+    -fx-padding: 0 1 0 1;
+}
+
+.overview-list {
+    -fx-background-color: -uc-surface;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: -uc-line;
+    -fx-border-width: 0;
+}
+
+/* The text of a cell takes its colour from -fx-background, so every state names a pale one. */
+.overview-list .table-row-cell {
+    -fx-background: -uc-surface;
+    -fx-background-color: -uc-surface;
+    -fx-background-insets: 0;
+    -fx-text-fill: -uc-text;
+}
+
+.overview-list .table-row-cell:filled {
+    -fx-border-color: rgba(0, 0, 0, 0.06);
+    -fx-border-width: 0 0 1 0;
+}
+
+.overview-list .table-row-cell:filled:hover {
+    -fx-background: -uc-hover;
+    -fx-background-color: -uc-hover;
+}
+
+.overview-list .table-row-cell:filled:selected {
+    -fx-background: -uc-selected;
+    -fx-background-color: -uc-selected;
+}
+
+.overview-list .table-row-cell:filled:selected .overview-detail {
+    -fx-text-fill: -uc-text-pattern;
+}
+
+/* The chosen row of the list that has the keyboard has a bar at its left edge. */
+.overview-list:focused .table-row-cell:filled:selected {
+    -fx-background-color: -uc-primary, -uc-selected;
+    -fx-background-insets: 0, 0 0 0 3;
+}
+
+.overview-list .table-cell {
+    -fx-border-width: 0;
+    -fx-background-color: transparent;
+    -fx-alignment: center-left;
+    -fx-padding: 6 8 6 10;
+    -fx-text-fill: -uc-text;
+}
+
+.overview-list .column-header-background,
+.overview-list .column-header,
+.overview-list .filler {
+    -fx-background-color: -uc-surface-tint;
+    -fx-background-insets: 0;
+    -fx-border-color: -uc-line;
+    -fx-border-width: 0 1 1 0;
+}
+
+.overview-list .column-header .label {
+    -fx-alignment: center-left;
+    -fx-padding: 4 8 4 8;
+    -fx-font-size: 0.916667em; /* 11px */
+    -fx-font-family: "Noto Sans SemiBold";
+    -fx-text-fill: -uc-text-pattern;
+}
+
+.overview-whole {
+    -fx-fill: -uc-text;
+}
+
+/* ---- One kourier's way ---- */
+
+.overview-way,
+.overview-way > .viewport {
+    -fx-background-color: -uc-surface;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.overview-way {
+    -fx-padding: 2; /* the room for the line that shows the keyboard is here */
+}
+
+.overview-way:focused {
+    -fx-background-color: -uc-primary, -uc-surface;
+    -fx-background-insets: 0, 2;
+}
+
+.overview-way-content {
+    -fx-spacing: 6;
+    -fx-padding: 12 14 16 14;
+}
+
+.overview-way-title {
+    -fx-font-size: 1.166667em; /* 14px */
+    -fx-font-family: "Noto Sans SemiBold";
+}
+
+.overview-hindrance {
+    -fx-background-color: -uc-surface-row;
+    -fx-background-radius: 6;
+    -fx-padding: 8 10 8 10;
+}
+
+.overview-step {
+    -fx-alignment: center;
+    -fx-min-width: 1.333333em;
+    -fx-text-fill: -uc-text-muted;
+}
+
+.overview-step-here {
+    -fx-text-fill: -uc-primary;
+}
+
+.overview-waited {
+    -fx-min-height: 8;
+    -fx-pref-height: 8;
+    -fx-max-height: 8;
+}
+
+.overview-bar-person {
+    -fx-background-color: #257DE0;
+    -fx-background-radius: 4;
+}
+
+.overview-bar-services {
+    -fx-background-color: #F47230;
+    -fx-background-radius: 4;
+}
+
+.overview-key {
+    -fx-min-width: 10;
+    -fx-pref-width: 10;
+    -fx-max-width: 10;
+    -fx-min-height: 10;
+    -fx-pref-height: 10;
+    -fx-max-height: 10;
+    -fx-background-radius: 3;
+}
+
+/* ---- Waiting times and choices ---- */
+
+.overview-page {
+    -fx-spacing: 8;
+    -fx-padding: 6 14 16 14;
+}
+
+.overview-group {
+    -fx-font-family: "Noto Sans SemiBold";
+    -fx-padding: 8 12 2 0;
+}
+
+.overview-row {
+    -fx-padding: 5 16 5 0;
+}
+
+.overview-column {
+    -fx-font-size: 0.916667em; /* 11px */
+    -fx-font-family: "Noto Sans SemiBold";
+    -fx-text-fill: -uc-text-pattern;
+    -fx-padding: 4 10 4 10;
+}
+
+.overview-column-words {
+    -fx-padding: 4 10 4 0;
+}
+
+.overview-figure {
+    -fx-padding: 5 10 5 10;
+}
+
+.overview-age {
+    -fx-alignment: center;
+    -fx-background-radius: 4;
+    -fx-background-insets: 0;
+    -fx-padding: 5 10 5 10;
+    -fx-text-fill: #191919;
+    -fx-min-width: 7em;
+}
+
+.overview-age-none {
+    -fx-text-fill: -uc-text-faint;
+}
+
+.overview-age-1 { -fx-background-color: #CCE3FD; }
+.overview-age-2 { -fx-background-color: #9DC8F7; }
+.overview-age-3 { -fx-background-color: #6AABF1; }
+.overview-age-4 { -fx-background-color: #2370CD; -fx-text-fill: white; }
+.overview-age-5 { -fx-background-color: #1757AC; -fx-text-fill: white; }
+
+.button.overview-age,
+.overview-age {
+    -fx-cursor: default;
+}
+
+.overview-age-1, .overview-age-2, .overview-age-3, .overview-age-4, .overview-age-5 {
+    -fx-cursor: hand;
+}
+
+.overview-age:focused {
+    -fx-border-color: -uc-text;
+    -fx-border-width: 2;
+    -fx-border-radius: 4;
+    -fx-padding: 3 8 3 8;
+}
+
+.overview-answer {
+    -fx-min-height: 14;
+    -fx-pref-height: 14;
+    -fx-max-height: 14;
+    -fx-background-radius: 0 4 4 0;
+}
+
+.overview-answer-outside {
+    -fx-background-color: #257DE0;
+}
+
+.overview-answer-named {
+    -fx-background-color: -uc-text-faint;
+}
+
+
+/* ---- Forms and questions in the card ---- */
+
+.overview-form {
+    -fx-background-color: -uc-surface;
+}
+
+.overview-form-body {
+    -fx-spacing: 12;
+    -fx-padding: 12 14 16 14;
+}
+
+.overview-form-foot {
+    -fx-padding: 10 14 12 14;
+    -fx-border-color: -uc-line;
+    -fx-border-width: 1 0 0 0;
+}
+
+.overview-field {
+    -fx-font-family: "Noto Sans SemiBold";
+    -fx-text-fill: -uc-text-pattern;
+}
+
+.overview-problem {
+    -fx-text-fill: #B42324; /* 6.5 to 1 on white */
+}
+
+.overview-check,
+.overview-until,
+.overview-date {
+    -fx-font-size: 1em;
+    -fx-text-fill: -uc-text;
+}
+
+.overview-until,
+.overview-date,
+.overview-date > .text-field,
+.overview-date > .arrow-button {
+    -fx-background-color: -uc-surface;
+    -fx-background-radius: 6;
+}
+
+.overview-date > .text-field,
+.overview-date > .arrow-button {
+    -fx-background-insets: 0;
+    -fx-border-width: 0; /* Komet gives each text field a border, and here the whole control has one */
+}
+
+.overview-until,
+.overview-date {
+    -fx-border-color: -uc-line;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-padding: 1 2 1 2;
+}
+
+.overview-until:focused,
+.overview-date:focused,
+.overview-date:contains-focus {
+    -fx-border-color: -uc-primary;
+}
+
+.overview-check > .box {
+    -fx-background-color: #8A94A3, -uc-surface; /* 3 to 1 on white */
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 3, 2;
+    -fx-padding: 3;
+}
+
+.overview-check:selected > .box {
+    -fx-background-color: -uc-primary, -uc-primary;
+}
+
+.overview-check:selected > .box > .mark {
+    -fx-background-color: white;
+}
+
+.overview-check:focused > .box {
+    -fx-background-color: -uc-text, -uc-surface;
+    -fx-background-insets: -1, 1;
+}
+
+.overview-check:selected:focused > .box {
+    -fx-background-color: -uc-text, -uc-primary;
+}
+
+.overview-form .text-area .scroll-pane,
+.overview-form .text-area .scroll-pane > .viewport,
+.overview-form .text-area .content {
+    -fx-background-color: transparent;
+}
+
+/* ---- Lists to choose from ---- */
+
+.overview-choose {
+    -fx-background-color: -uc-surface;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.overview-picker .overview-choose {
+    -fx-border-color: -uc-line;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+}
+
+.overview-choose .list-cell {
+    -fx-background: -uc-surface;
+    -fx-background-color: -uc-surface;
+    -fx-background-insets: 0;
+    -fx-text-fill: -uc-text;
+    -fx-padding: 8 12 8 12;
+}
+
+.overview-choose .list-cell:filled {
+    -fx-border-color: rgba(0, 0, 0, 0.06);
+    -fx-border-width: 0 0 1 0;
+    -fx-cursor: hand;
+}
+
+.overview-choose .list-cell:filled:hover {
+    -fx-background-color: -uc-hover;
+}
+
+.overview-choose .list-cell:filled:selected {
+    -fx-background-color: -uc-selected;
+}
+
+.overview-choose:focused .list-cell:filled:selected {
+    -fx-background-color: -uc-primary, -uc-selected;
+    -fx-background-insets: 0, 0 0 0 3;
+}
+
+.overview-choose .list-cell:filled:selected .overview-detail {
+    -fx-text-fill: -uc-text-pattern;
+}
+
+/* ---- Projects ---- */
+
+.overview-share {
+    -fx-min-height: 6;
+    -fx-pref-height: 6;
+    -fx-max-height: 6;
+    -fx-background-radius: 3;
+}
+
+.overview-share-whole {
+    -fx-background-color: -uc-line;
+}
+
+.overview-bar-done {
+    -fx-background-color: -uc-primary;
+}
+
+.overview-bar-nobody {
+    -fx-background-color: -uc-text-faint;
+}
+
+.overview-flow-scroll,
+.overview-flow-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.overview-flow {
+    -fx-padding: 4 4 16 2; /* below there is room for the bar to scroll with */
+}
+
+.overview-flow-line {
+    -fx-stroke: #8A94A3; /* 3 to 1 on white */
+    -fx-stroke-width: 1.5;
+}
+
+.overview-flow-name {
+    -fx-font-family: "Noto Sans SemiBold";
+    -fx-pref-width: 12.5em; /* a longer name takes a second line */
+}
+
+.overview-activity {
+    -fx-alignment: top-left;
+    -fx-background-color: -uc-line, -uc-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 8 10 8 10;
+    -fx-cursor: hand;
+}
+
+.overview-activity:hover {
+    -fx-background-color: -uc-line, -uc-hover;
+}
+
+.overview-activity-done {
+    -fx-background-color: -uc-line, -uc-surface-tint;
+}
+
+.overview-activity:selected {
+    -fx-background-color: -uc-primary, -uc-selected;
+}
+
+.overview-activity:focused {
+    -fx-background-color: -uc-primary, -uc-surface;
+    -fx-background-insets: 0, 2;
+}
+
+.overview-activity:selected:focused {
+    -fx-background-color: -uc-primary, -uc-selected;
+}
+
+.overview-activity:selected .overview-detail,
+.overview-activity-done .overview-detail {
+    -fx-text-fill: -uc-text-pattern;
+}
+
+.overview-holds {
+    -fx-alignment: center-left;
+    -fx-padding: 0 0 6 0;
+    -fx-border-color: -uc-line;
+    -fx-border-width: 0 0 1 0;
+}
+
+.kourier-overview .overview-small-link {
+    -fx-font-size: 0.916667em; /* 11px */
+    -fx-padding: 0;
+}
+
+.overview-part {
+    -fx-padding: 0 0 0 4;
+}
+
+/* ---- Dual reviews ---- */
+
+.overview-reviews-head {
+    -fx-padding: 10 14 10 14;
+}
+
+.overview-count {
+    -fx-background-color: -uc-line, -uc-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 12, 11;
+    -fx-padding: 4 11 4 11;
+    -fx-text-fill: -uc-text;
+    -fx-cursor: hand;
+}
+
+.overview-count:hover {
+    -fx-background-color: -uc-line, -uc-hover;
+}
+
+.overview-count:selected {
+    -fx-background-color: -uc-primary, -uc-selected;
+    -fx-font-family: "Noto Sans SemiBold";
+}
+
+.overview-count:focused {
+    -fx-background-insets: 0, 2;
+    -fx-background-color: -uc-primary, -uc-surface;
+}
+
+.overview-count:selected:focused {
+    -fx-background-color: -uc-primary, -uc-selected;
+}
+
+.overview-caution {
+    -fx-background-color: #FEF3D7;
+}
+
+.overview-part-box {
+    -fx-background-color: -uc-line, -uc-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 8 10 8 10;
+}
+
+.overview-down {
+    -fx-background-color: #8A94A3;
+    -fx-min-width: 1.5;
+    -fx-pref-width: 1.5;
+    -fx-max-width: 1.5;
+    -fx-min-height: 16;
+    -fx-pref-height: 16;
+}
