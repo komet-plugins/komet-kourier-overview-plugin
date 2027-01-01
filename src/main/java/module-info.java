@@ -20,13 +20,13 @@
  * process names.
  *
  * <p>A person can put kouriers into projects and dual reviews. The card keeps those in files of its own. It asks each
- * station through the station's command, and changes nothing there; a decision is made in the Kourier Curator card,
- * which this one opens. Nothing of a message
+ * station through the station's command, and changes nothing there; a decision is made in a window of the
+ * Kourier plugin, which this card opens. Nothing of a message
  * is written to the knowledge base, to Komet's preferences or to its log, and nothing of a message
  * is given to the Komet Assistant (IKE-Network/ike-issues#1506).
  */
 module komet.kourier.overview {
-    // The Kourier card: the folder the stations are under, and the card a decision is made in. With
+    // The Kourier plugin: the folder the stations are under, and the window a decision is made in. With
     // the libraries below it is in Komet's plugins/ folder, so all are modules of the one plugin layer.
     requires komet.kourier;
     // How a station's command is run, and how a station is named.

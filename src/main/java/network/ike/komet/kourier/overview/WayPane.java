@@ -20,6 +20,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -46,7 +47,7 @@ import java.util.function.BiConsumer;
 final class WayPane extends ScrollPane {
 
     private final VBox head = new VBox(6);
-    private final Button decide = new Button("Decide in Kourier Curator");
+    private final Button decide = new Button("Decide in " + DecisionWindow.HERE.title());
     private final Button need = new Button("Add to a project…");
     private final FlowPane buttons = new FlowPane(8, 8, decide, need);
     private final VBox rest = new VBox(6);
@@ -57,16 +58,17 @@ final class WayPane extends ScrollPane {
     /**
      * Makes the pane, with no kourier in it.
      *
-     * @param openCurator opens the card a person decides in
+     * @param openDecisions opens the window a person decides in
      * @param addToProject lets a person say which activity needs a kourier; it is given the button too that was pressed
      */
-    WayPane(Runnable openCurator, BiConsumer<Tracked, Node> addToProject) {
+    WayPane(Runnable openDecisions, BiConsumer<Tracked, Node> addToProject) {
         setId("overviewWay");
         getStyleClass().add("overview-way");
         // The button stays while what is around it is made anew, so that it keeps the keyboard and a press.
         decide.setId("overviewDecide");
         decide.getStyleClass().add("discard-all-button");
-        decide.setOnAction(event -> openCurator.run());
+        decide.setTooltip(new Tooltip(DecisionWindow.HERE.hint()));
+        decide.setOnAction(event -> openDecisions.run());
         need.setId("overviewAddToProject");
         need.getStyleClass().add("discard-all-button");
         need.setOnAction(event -> addToProject.accept(kourier, need));

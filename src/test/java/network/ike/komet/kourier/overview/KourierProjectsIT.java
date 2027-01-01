@@ -463,13 +463,13 @@ class KourierProjectsIT extends CardInAWindow {
         Board away = Board.of(fleet.away("desk").overview(), book, read.seen(Seen.NOTHING), ZoneOffset.UTC);
         assertEquals("", told(read, "Item b").stream().filter(line -> line.startsWith("Which of the two")).collect(Collectors.joining()));
         assertTrue(told(read, "Item a").containsAll(List.of(Told.CONCEALED, "until both are in, or you answer it", "Which of the two is yours is not told"
-                + " here, because that could tell you that the other one is in. Neither is told of until you have answered one. What is asked of you is in"
-                + " Kourier Curator.")), told(read, "Item a").toString());
+                + " here, because that could tell you that the other one is in. Neither is told of until you have answered one. What is asked of you is in "
+                + DecisionWindow.HERE.place() + DecisionWindow.HERE.exception() + ".")), told(read, "Item a").toString());
         assertTrue(told(away, "Item b").contains("Which of the two is yours is not told here, because that could tell you that the other one is in."
                 + " desk was not read, so it is not known who was asked for each of them. Neither is told of until you have answered one, or until that is"
-                + " known. What is asked of you is in Kourier Curator."), told(away, "Item b").toString());
+                + " known. What is asked of you is in " + DecisionWindow.HERE.place() + DecisionWindow.HERE.exception() + "."), told(away, "Item b").toString());
         assertTrue(told(away, "").contains("Of 2 items you give one review, or may be asked to. Until both are in, this list leaves out what could tell you"
-                + " that the other one is in. All that is asked of you is in Kourier Curator."), told(away, "").toString());
+                + " that the other one is in. All that is asked of you is in " + DecisionWindow.HERE.place() + DecisionWindow.HERE.exception() + "."), told(away, "").toString());
         // The clinic is asked for the first one while it is away.
         List<List<String>> each = new ArrayList<>();
         for (boolean answers : List.of(false, true)) {

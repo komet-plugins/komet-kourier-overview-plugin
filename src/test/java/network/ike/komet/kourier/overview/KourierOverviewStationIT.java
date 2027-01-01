@@ -22,7 +22,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
-import network.ike.komet.kourier.KourierCard;
 import network.ike.komet.kourier.overview.model.Overview;
 import network.ike.komet.kourier.overview.model.Place;
 import network.ike.komet.kourier.overview.model.StationReader;
@@ -655,7 +654,7 @@ class KourierOverviewStationIT extends CardInAWindow {
     }
 
     @Test
-    void aDecisionIsMadeInTheKourierCuratorCard() throws Exception {
+    void aDecisionIsMadeInAWindowOfTheKourierPlugin() throws Exception {
         UUID journal = UUID.randomUUID();
         List<MakeCardWindowEvent> asked = new CopyOnWriteArrayList<>();
         Subscriber<MakeCardWindowEvent> listening = asked::add;
@@ -668,10 +667,14 @@ class KourierOverviewStationIT extends CardInAWindow {
                 list(card).getSelectionModel().select(0);
                 return null;
             });
+            assertEquals("Decide in " + DecisionWindow.HERE.title(),
+                    Headless.onFx(() -> ((ButtonBase) view(card).lookup("#overviewDecide")).getText()));
+            assertEquals(DecisionWindow.HERE.hint(),
+                    Headless.onFx(() -> ((ButtonBase) view(card).lookup("#overviewDecide")).getTooltip().getText()));
             press(card, "overviewDecide");
             Headless.await("the journal to be asked", () -> asked.size() == 1);
             assertEquals(MakeCardWindowEvent.FOCUS_OR_CREATE, asked.getFirst().getEventType());
-            assertEquals(KourierCard.Factory.class.getName(), asked.getFirst().getProviderClassName());
+            assertEquals(DecisionWindow.HERE.provider(), asked.getFirst().getProviderClassName());
             assertEquals("Kourier Overview", asked.getFirst().getSource(), "the bus writes the source to the log");
         } finally {
             EvtBusFactory.getDefaultEvtBus().unsubscribe(journal, MakeCardWindowEvent.class, listening);

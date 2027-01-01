@@ -69,8 +69,11 @@ every five minutes, from what a `StationReader` reads of each station through th
 - The nodes of a page stay when their words do (`Fresh`). A button whose press depends on more than its words has that as its
   user data, or a press would use what was there before.
 - Nothing of a message goes to the knowledge base, to preferences or to a log, or into an exception's
-  message. The event that opens the Kourier Curator card has a name as its source, because Komet's
+  message. The event that opens the window to decide in has a name as its source, because Komet's
   event bus writes the source to the log.
+- The window a person decides in is named in one place, `DecisionWindow`: Kouriers, or Kourier Curator where the Kourier
+  plugin has no Kouriers window yet. It is looked for by its class name, so this plugin builds with both. Words that send a
+  person there take its name from there.
 - A long wait is not "stuck". Stuck means that nothing can happen as things are.
 - Waits for persons and for the services are never added up without telling them apart.
 - A wait is put down to somebody (`Wait.endedBy`) only when what it was for came. One that was broken off has

@@ -116,11 +116,11 @@ final class OverviewView extends BorderPane {
     /**
      * Makes the view.
      *
-     * @param reading     gives the overview
-     * @param projects    the person's projects and dual reviews
-     * @param openCurator opens the card a person decides in
+     * @param reading       gives the overview
+     * @param projects      the person's projects and dual reviews
+     * @param openDecisions opens the window a person decides in
      */
-    OverviewView(OverviewReading reading, Projects projects, Runnable openCurator) {
+    OverviewView(OverviewReading reading, Projects projects, Runnable openDecisions) {
         this.reading = reading;
         this.projects = projects;
         setId("kourierOverview");
@@ -128,7 +128,7 @@ final class OverviewView extends BorderPane {
         getStyleClass().addAll("kourier-overview", "unpublished-changes-container");
         getStylesheets().add(OverviewView.class.getResource("overview.css").toExternalForm());
 
-        kouriers = new KouriersPage(openCurator, narrowed -> {
+        kouriers = new KouriersPage(openDecisions, narrowed -> {
             narrowing = narrowed;
             light();
         }, projects);

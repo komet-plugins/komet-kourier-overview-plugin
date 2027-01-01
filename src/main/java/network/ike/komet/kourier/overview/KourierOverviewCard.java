@@ -27,7 +27,6 @@ import dev.ikm.komet.layout_engine.host.KlCardProvider;
 import dev.ikm.komet.layout_engine.host.MakeCardWindowEvent;
 import dev.ikm.komet.preferences.KometPreferences;
 import dev.ikm.tinkar.events.EvtBusFactory;
-import network.ike.komet.kourier.KourierCard;
 import network.ike.komet.kourier.KourierHome;
 import network.ike.komet.kourier.overview.model.StationReader;
 import network.ike.kourier.curator.view.CuratorClient;
@@ -42,8 +41,8 @@ import java.util.UUID;
  * whom, what is stuck, what persons chose beside what the process names, and what holds up the person's
  * projects and dual reviews.
  *
- * <p>The card reads the stations the Kourier Curator card reads, through the same command, and only
- * reads them. A person decides in the Kourier Curator card, which this one opens.
+ * <p>The card reads the person's stations through the station's command, and only reads them. A person
+ * decides in a window of the Kourier plugin, which this card opens ({@link DecisionWindow}).
  *
  * <p>The card keeps nothing of a message. What a person enters about projects and dual reviews is in files
  * beside the stations' folder ({@link network.ike.komet.kourier.overview.project.BookStore}), with the identifiers of kouriers.
@@ -115,7 +114,7 @@ public final class KourierOverviewCard extends AbstractHostCard {
             CuratorClient.Runner runner = CuratorClient.processes(WITHIN);
             return new StationReader(new CuratorClient(context.home(), runner), runner);
         }, Instant::now);
-        view = new OverviewView(reading, new Projects(KourierHome::folder, Instant::now), this::openCurator);
+        view = new OverviewView(reading, new Projects(KourierHome::folder, Instant::now), this::openDecisions);
         view.show(page);
         setCardContent(view);
         reading.start();
@@ -149,13 +148,13 @@ public final class KourierOverviewCard extends AbstractHostCard {
     }
 
     /**
-     * Brings the journal's Kourier Curator card to the front, or opens one. The event's source is a
+     * Brings the journal's window to decide in to the front, or opens one. The event's source is a
      * name and not this card or a node: Komet's event bus writes the source to the log.
      */
-    private void openCurator() {
+    private void openDecisions() {
         if (getJournalTopic() != null) {
             EvtBusFactory.getDefaultEvtBus().publish(getJournalTopic(), new MakeCardWindowEvent(CARD_NAME,
-                    MakeCardWindowEvent.FOCUS_OR_CREATE, KourierCard.Factory.class.getName()));
+                    MakeCardWindowEvent.FOCUS_OR_CREATE, DecisionWindow.HERE.provider()));
         }
     }
 

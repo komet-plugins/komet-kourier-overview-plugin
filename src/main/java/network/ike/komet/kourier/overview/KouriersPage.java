@@ -70,13 +70,13 @@ final class KouriersPage extends BorderPane {
     /**
      * Makes the page.
      *
-     * @param openCurator opens the card a person decides in
-     * @param told        is told what the list is narrowed to, each time that changes
-     * @param projects    the projects a kourier can be put into
+     * @param openDecisions opens the window a person decides in
+     * @param told          is told what the list is narrowed to, each time that changes
+     * @param projects      the projects a kourier can be put into
      */
-    KouriersPage(Runnable openCurator, Consumer<Narrowing> told, Projects projects) {
+    KouriersPage(Runnable openDecisions, Consumer<Narrowing> told, Projects projects) {
         this.told = told;
-        way = new WayPane(openCurator, (kourier, pressed) -> open(new NeedForm(projects, kourier), pressed));
+        way = new WayPane(openDecisions, (kourier, pressed) -> open(new NeedForm(projects, kourier), pressed));
         beside = new Panel(way);
         Hyperlink all = new Hyperlink("Show all");
         all.setId("overviewShowAll");

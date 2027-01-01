@@ -336,11 +336,11 @@ final class ReviewsPage extends BorderPane {
                             : String.join(", ", board.unread()) + (board.unread().size() == 1 ? " was" : " were") + " not read")
                             + ", so it is not known who was asked for each of them.")
                     + " Neither is told of until you have answered one" + (allRead ? "" : ", or until that is known")
-                    + ". What is asked of you is in Kourier Curator.", "overview-detail"));
+                    + ". What is asked of you is in " + DecisionWindow.HERE.place() + DecisionWindow.HERE.exception() + ".", "overview-detail"));
         }
         if (now.quiet()) {
-            all.add(Form.words("What was answered is hidden in this card on this Mac until both reviews are in. On another Mac, and in Kourier Curator,"
-                    + " it can be read before that.", "overview-detail"));
+            all.add(Form.words("What was answered is hidden in this card on this Mac until both reviews are in. On another Mac, and in "
+                    + DecisionWindow.HERE.place() + ", it can be read before that.", "overview-detail"));
         }
         if (now.first().isPresent() && now.second().isPresent()) {
             all.add(Form.words("A station does not tell who sits at it, so two stations do not prove two persons.", "overview-detail"));

@@ -105,7 +105,7 @@
     </dependencyManagement>
 
     <dependencies>
-        <!-- The Kourier card: which folder the stations are under, and the card this one opens for a
+        <!-- The Kourier plugin: which folder the stations are under, and the window this card opens for a
              decision (module komet.kourier). -->
         <dependency>
             <groupId>network.ike.komet</groupId>
@@ -151,7 +151,7 @@
             <groupId>dev.ikm.komet</groupId>
             <artifactId>framework</artifactId>
         </dependency>
-        <!-- The event bus of a journal, on which the card asks for the card a decision is made in. -->
+        <!-- The event bus of a journal, on which the card asks for the window a decision is made in. -->
         <dependency>
             <groupId>dev.ikm.tinkar</groupId>
             <artifactId>events</artifactId>

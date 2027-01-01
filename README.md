@@ -6,8 +6,12 @@ the process names. A person can put kouriers into projects and into dual reviews
 holds those up.
 
 The card is named **Kourier Overview** in the add menu of a journal. It changes nothing at a station.
-A decision is made in the Kourier Curator card of
-[komet-kourier-plugin](https://github.com/komet-plugins/komet-kourier-plugin), which this card opens.
+A decision is made in the Kouriers window of
+[komet-kourier-plugin](https://github.com/komet-plugins/komet-kourier-plugin), which this card opens. That
+window has what waits at all the stations it reads, in one list. A person can turn a station off there,
+and this card still shows what waits at such a station. A Kouriers window that is open already comes forward
+as it was left, on the mailbox it showed. Where that plugin is too old to have the window, this card opens
+its Kourier Curator card, which shows one station at a time.
 
 Tracked in [IKE-Network/ike-issues#1506](https://github.com/IKE-Network/ike-issues/issues/1506).
 
@@ -147,7 +151,7 @@ read is put aside as `seen-1.json`, and a new one is begun.
 ## Turning it on
 
 The plugin is not part of the installed Komet. A build of Komet takes it in, with the Kourier
-Curator card, when `komet-desktop` is built with the `kourier` profile:
+plugin, when `komet-desktop` is built with the `kourier` profile:
 
 ```bash
 ./mvnw -pl komet-desktop -am install -Pkourier

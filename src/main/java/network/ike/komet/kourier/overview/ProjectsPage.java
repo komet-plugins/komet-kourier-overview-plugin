@@ -512,7 +512,8 @@ final class ProjectsPage extends BorderPane {
         }
         if (quiet > 0) {
             all.add(Form.words("Of " + Say.count(quiet, "item") + " you give one review, or may be asked to. Until both are in, this list leaves"
-                    + " out what could tell you that the other one is in. All that is asked of you is in Kourier Curator.", "overview-detail"));
+                    + " out what could tell you that the other one is in. All that is asked of you is in " + DecisionWindow.HERE.place()
+                    + DecisionWindow.HERE.exception() + ".", "overview-detail"));
         }
         if (!next.calls().isEmpty() || next.onTheirWay() > 0) {
             all.add(Form.words("Usual is the median of the waits that are over, with their number in parentheses. Somebody who is waited for is in"
