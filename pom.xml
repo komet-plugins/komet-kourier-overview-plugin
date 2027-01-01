@@ -13,7 +13,7 @@
 
     <groupId>network.ike.komet</groupId>
     <artifactId>komet-kourier-overview-plugin</artifactId>
-    <version>1-kourier-overview-SNAPSHOT</version>
+    <version>1-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <name>Komet Kourier Overview Plugin</name>
@@ -67,14 +67,14 @@
 
     <properties>
         <!-- Main-line Komet BOM; manages the Komet, tinkar-core and JavaFX versions. Matches ike-komet-wsr. -->
-        <komet-bom.version>3.0.12-kourier-overview-SNAPSHOT</komet-bom.version>
+        <komet-bom.version>3.0.12-SNAPSHOT</komet-bom.version>
         <!-- The command line of a station and the list of a person's stations (IKE-Network/ike-kourier).
              komet-desktop stages the same version into plugins/ when its kourier profile is on. -->
         <ike-kourier.version>1-SNAPSHOT</ike-kourier.version>
         <!-- The station program, for the tests. The same version, but a dated one has a number of its own. -->
         <ike-kourier-mail.version>${ike-kourier.version}</ike-kourier-mail.version>
         <!-- The card for a decision, a member of the same working set. -->
-        <komet-kourier-plugin.version>1-kourier-overview-SNAPSHOT</komet-kourier-plugin.version>
+        <komet-kourier-plugin.version>1-SNAPSHOT</komet-kourier-plugin.version>
         <!-- JSON, at the version the curator's view is built with; komet-desktop stages it. -->
         <kourier-jackson.version>3.1.4</kourier-jackson.version>
         <!-- The data the integration tests load. -->
@@ -97,7 +97,7 @@
             <dependency>
                 <groupId>dev.ikm.komet</groupId>
                 <artifactId>komet-bom</artifactId>
-                <version>3.0.12-kourier-overview-SNAPSHOT</version>
+                <version>3.0.12-SNAPSHOT</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
