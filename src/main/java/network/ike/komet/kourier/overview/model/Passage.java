@@ -59,6 +59,9 @@ public record Passage(String kourier, ProcessText process, List<Step> steps, Str
     /** The word for that a person did something that is not told. No station gives it. */
     public static final String RESPONDED = "responded";
 
+    /** How a step stands at which a person's answer is there and was not settled on yet. */
+    public static final String RECORDING = "recording";
+
     /** What a step is to a kourier. */
     public enum State {
         /** The kourier has been through the step. */
@@ -157,7 +160,7 @@ public record Passage(String kourier, ProcessText process, List<Step> steps, Str
     }
 
     /**
-     * The same way with nothing in it of what a person answered: the trail ends with the first answer, and
+     * The same way with nothing in it of what was answered: the trail ends with the first answer, or with the decision, and
      * of what came later it has only that a person responded.
      *
      * @param over     whether the kourier is decided, or ended with nothing decided
@@ -182,7 +185,8 @@ public record Passage(String kourier, ProcessText process, List<Step> steps, Str
         boolean answered = false;
         for (Act act : trail) {
             boolean person = act.by().map(Doer::person).orElse(false);
-            answered |= person;
+            // Without a person the services would have decided it, which no station lets them do today.
+            answered |= person || act.act().equals("decided") || act.act().equals("ended");
             if (!answered) {
                 lines.add(act);
             } else if (person && !act.act().equals("marked-done")) {

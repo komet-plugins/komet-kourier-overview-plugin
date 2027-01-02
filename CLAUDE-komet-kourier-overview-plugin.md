@@ -34,13 +34,34 @@ every five minutes, from what a `StationReader` reads of each station through th
 - `Projects` is the one way to the files. `change` reads the file again under a lock, changes that one part, and refuses
   when another card changed the same part since. `keep` reads the book again under the same lock, or a card with an older
   one would drop what another card saw of a new dual review. `Form` is the frame of every form and question; there are no dialogs.
+- `Examiner` is the one way to what a kourier carries, and `OpenedPane` shows it, with the `KourierPane` of the
+  Kourier library: one for the message and one for the process, so that neither asks anything anew when a person goes
+  from one to the other.
 - `ReviewSource` gives the dual reviews. When Kourier has a split and a merge of its own, another source can give
   them, and the pages stay.
 
 ## Rules that hold for every change
 
-- At a station the card only reads. The words it gives a station are `status`, `kouriers` and `curator-process`.
-  It writes nothing but its own files, under `kourier-projects`.
+- At a station the card only reads. The words it gives a station are `status`, `kouriers` and `curator-process`, and
+  for a kourier that a person opened `curator-message` and `curator-pictures` without `load`.
+  It writes nothing but its own files, under `kourier-projects`. `curator-pictures` can make a station write down the name of
+  its mail service (`mail-signer.txt`), which changes no kourier, decision or mail.
+- `KourierPane` can decide, mark as done and name safe senders. It gets its client from `Examiner`, which refuses every
+  word but those two, and those two for every kourier but the one that is open and may be seen. It is used only through `read`, which offers no decision. `curator-process` is answered by
+  `Examiner` itself, from the `Tracked` that the page has: the station's own answer would tell a hidden review's answer, and
+  would offer **Mark as Done…**. `ExaminerTest` tries every method of the client that writes: add one there when the client gets one.
+- Whether a person may see what a kourier carries is asked in `Examiner.refusal` only (KEC, 2027-01-01: some
+  authorization may come later, and none is needed now). Nothing of a message is shown that did not go through it.
+- The number of entries and of rounds in an opened message tell a hidden answer. `Tracked.quiet` says that a kourier is one
+  of two reviews of which no answer may be told, answered or not. Of such a one the numbers come from the card's trail up to
+  the answer, never from the station, and without a trail it is not opened. The words for that must not depend on whether it
+  was answered: older station software puts a person's pick before them once more, so the card cannot know it.
+  The list leaves out the number of entries of such a one too (`Tracked.untraced`).
+- Nothing may fill the list while a row is being chosen: the table then takes the kourier that is in the row after that. So a
+  reading that a choice asks for begins with `Platform.runLater`.
+- `OpenedPane` keeps the message as its station gave it, and counts anew each time the card knows something new: a kourier
+  can become one of two reviews while it is open.
+- A reading tells a kourier before it has its way (`Overview.coming`). What is open stays as it was until then.
 - No page may tell what one of two reviews answered before both are in, nor tell a reviewer that the other one is in
   (KEC, 2026-12-30). Pages therefore take kouriers from `Board.overview()` only, never from the `Overview` that was read,
   and the numbers leave such kouriers out. Position, number of entries, time of the last change and whether something has to be
@@ -65,7 +86,7 @@ every five minutes, from what a `StationReader` reads of each station through th
   `Book.closed`, `Projects.refuse`), not of the one that is shown: another card may have changed it since.
 - What a press opens, and what is wrong in a form, is scrolled into sight and gets the keyboard (`Form.inSight`), and a link
   to another page leaves the keyboard in its card. A card can be 760 by 500 (`KourierFormsIT`). Below 600 the numbers
-  are on the page Kouriers only.
+  are on the page Kouriers only, and there only while no kourier is open.
 - The nodes of a page stay when their words do (`Fresh`). A button whose press depends on more than its words has that as its
   user data, or a press would use what was there before.
 - Nothing of a message goes to the knowledge base, to preferences or to a log, or into an exception's
@@ -123,6 +144,8 @@ every five minutes, from what a `StationReader` reads of each station through th
   Software with another version of the process (`ProcessText.versionOf`) is noticed when it gives the way of any
   kourier: the ways that were kept with the old one are asked for again then, or in a later reading if the
   station goes away meanwhile.
+- JavaFX 27's `RichTextArea` can leave a scroll bar it does not need after its first layout: that layout can hide only
+  one of the two. `overview.css` hides the one for sideways, because the text wraps.
 - Komet's semibold text is the family "Noto Sans SemiBold", not a font weight.
 
 ## Testing Notes
@@ -146,7 +169,7 @@ too, which people's stations may still have. Until the build of 2026-12-31 19:13
 Without the last option Maven copies the older build over `1-SNAPSHOT` in `~/.m2`, where every other build on
 the machine takes it from. `clean` is needed because the station program's methods changed their types.
 
-`KourierOverviewCardIT`, `KourierProjectsIT` and `KourierFormsIT` save
+`KourierOverviewCardIT`, `KourierOpenedIT`, `KourierProjectsIT` and `KourierFormsIT` save
 pictures of the pages under `target/pictures`: look at them after a change to a page.
 
 A lookup on a JavaFX node takes one selector: `lookupAll(".a, .b")` finds nothing.

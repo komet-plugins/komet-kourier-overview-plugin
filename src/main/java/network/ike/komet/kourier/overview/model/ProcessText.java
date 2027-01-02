@@ -33,11 +33,12 @@ import java.util.regex.Pattern;
  *
  * @param kind  which process it is, as the text names it, such as {@code k:MailTriage}; empty when it does not
  * @param steps the steps, by identifier
+ * @param text  the text itself, from which the process can be drawn
  */
-public record ProcessText(String kind, Map<String, Step> steps) {
+public record ProcessText(String kind, Map<String, Step> steps, String text) {
 
     /** A process of which nothing is known. */
-    public static final ProcessText NONE = new ProcessText("", Map.of());
+    public static final ProcessText NONE = new ProcessText("", Map.of(), "");
 
     private static final Pattern KIND = Pattern.compile("process:\\s+(?<kind>[^\\s\\[]+).*");
     private static final Pattern STEP = Pattern.compile("\\s+(?<kind>[a-z][a-z ]*?)\\s+(?<id>[\\w-]+):\\s+(?<name>.+?)\\s*");
@@ -63,6 +64,7 @@ public record ProcessText(String kind, Map<String, Step> steps) {
     /** Copies the steps, in their order. */
     public ProcessText {
         Objects.requireNonNull(kind, "kind");
+        Objects.requireNonNull(text, "text");
         steps = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(steps));
     }
 
@@ -101,7 +103,7 @@ public record ProcessText(String kind, Map<String, Step> steps) {
                 steps.put(at, new Step(at, step.group("name"), List.of()));
             }
         }
-        return new ProcessText(kind, steps);
+        return new ProcessText(kind, steps, text);
     }
 
     /**

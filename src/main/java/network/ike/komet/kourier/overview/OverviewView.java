@@ -15,12 +15,15 @@
  */
 package network.ike.komet.kourier.overview;
 
+import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -40,9 +43,11 @@ import network.ike.komet.kourier.overview.project.Board;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -108,6 +113,8 @@ final class OverviewView extends BorderPane {
     private final ReviewsPage reviews;
     private final WaitsPage waits;
     private final ChoicesPage choices;
+    /** The kouriers that were opened though their way was not read. It is read from then on. */
+    private final Set<String> opened = new HashSet<>();
     private final StationsPage stations = new StationsPage();
     private final Subscription following;
     private Page page = Page.KOURIERS;
@@ -118,9 +125,10 @@ final class OverviewView extends BorderPane {
      *
      * @param reading       gives the overview
      * @param projects      the person's projects and dual reviews
+     * @param examiner      gives what a kourier carries
      * @param openDecisions opens the window a person decides in
      */
-    OverviewView(OverviewReading reading, Projects projects, Runnable openDecisions) {
+    OverviewView(OverviewReading reading, Projects projects, Examiner examiner, Runnable openDecisions) {
         this.reading = reading;
         this.projects = projects;
         setId("kourierOverview");
@@ -128,10 +136,32 @@ final class OverviewView extends BorderPane {
         getStyleClass().addAll("kourier-overview", "unpublished-changes-container");
         getStylesheets().add(OverviewView.class.getResource("overview.css").toExternalForm());
 
-        kouriers = new KouriersPage(openDecisions, narrowed -> {
-            narrowing = narrowed;
-            light();
-        }, projects);
+        kouriers = new KouriersPage(new KouriersPage.Around() {
+            @Override
+            public void decide() {
+                openDecisions.run();
+            }
+
+            @Override
+            public void narrowed(Narrowing to) {
+                narrowing = to;
+                light();
+            }
+
+            @Override
+            public void openChanged() {
+                room();
+            }
+
+            @Override
+            public void needsWay(String kourier) {
+                if (opened.add(kourier)) {                          // once: a station with older software never gives it
+                    // A reading reads the projects first, and the list can change with them. It may not while a row is chosen:
+                    // the table would take the kourier that is in the row then.
+                    Platform.runLater(OverviewView.this::readWays);
+                }
+            }
+        }, projects, examiner);
         Goes goes = new Goes() {
             @Override
             public void kouriers(Narrowing some) {
@@ -172,12 +202,16 @@ final class OverviewView extends BorderPane {
         olderLine.setAlignment(Pos.CENTER_LEFT);
         show(Page.KOURIERS);
         heightProperty().subscribe(this::room);
+        // In the opened kourier Escape is taken before this. A form closes itself with it, and the kourier stays open.
+        addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ESCAPE && page == Page.KOURIERS && kouriers.isOpen()) {
+                kouriers.close();
+                event.consume();
+            }
+        });
 
         // A kourier a project needs for the first time may be an old one, whose way was not read.
-        projects.readWaysWith(() -> {
-            reading.need(projects.book().kouriers());
-            reading.read();
-        });
+        projects.readWaysWith(this::readWays);
         following = Subscription.combine(reading.busy().subscribe(this::readings), reading.overview().subscribe(projects::take),
                 projects.board().subscribe(this::show));
     }
@@ -322,9 +356,9 @@ final class OverviewView extends BorderPane {
         light();
     }
 
-    /** In a low card the numbers leave their room to the other pages. They are on the first one. */
+    /** In a low card the numbers leave their room to the other pages, and to an opened kourier. They are with the list. */
     private void room() {
-        boolean there = page == Page.KOURIERS || getHeight() == 0 || getHeight() >= LOW;
+        boolean there = page == Page.KOURIERS && !kouriers.isOpen() || getHeight() == 0 || getHeight() >= LOW;
         tileGrid.setVisible(there);
         tileGrid.setManaged(there);
     }
@@ -339,11 +373,23 @@ final class OverviewView extends BorderPane {
         return projects.board().get().overview();
     }
 
+    /** Reads the stations, with the ways that were not read and are needed. */
+    private void readWays() {
+        need();
+        reading.read();
+    }
+
+    private void need() {
+        Set<String> needed = new HashSet<>(projects.book().kouriers());
+        needed.addAll(opened);
+        reading.need(needed);
+    }
+
     /** Reads the projects anew at the beginning of a reading, and keeps at its end what was seen of their kouriers. */
     private void readings(boolean busy) {
         if (busy) {
             projects.load();
-            reading.need(projects.book().kouriers());
+            need();
         } else {
             projects.keep();
         }
@@ -475,6 +521,7 @@ final class OverviewView extends BorderPane {
     /** Ends the readings. The view shows nothing new from then on. */
     void close() {
         following.unsubscribe();
+        kouriers.end();
         reading.close();
     }
 }

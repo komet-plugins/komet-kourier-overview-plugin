@@ -71,8 +71,17 @@ final class Panel extends BorderPane {
         Platform.runLater(() -> {
             Node there = back.getScene() != null || back.getId() == null ? back : content.lookup("#" + back.getId());
             if (form == null) {
-                (there == null ? content : there).requestFocus();
+                (there == null || !shown(there) ? content : there).requestFocus();
             }
         });
+    }
+
+    /** Whether a control is shown, which one in a part that is hidden is not. */
+    private static boolean shown(Node control) {
+        Node each = control;
+        while (each != null && each.isVisible()) {
+            each = each.getParent();
+        }
+        return each == null;
     }
 }

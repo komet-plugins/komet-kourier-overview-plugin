@@ -536,7 +536,13 @@ final class DemoHome {
 
     private void put(String station, ArrayNode list, Story story, int limit, int fewer) throws IOException {
         list.add(story.listed(limit, fewer));
-        Files.writeString(Files.createDirectories(answers(station)).resolve("curator-process-" + story.kourier), story.way(fewer).toString());
+        Path answers = Files.createDirectories(answers(station));
+        Files.writeString(answers.resolve("curator-process-" + story.kourier), story.way(fewer).toString());
+        Files.writeString(answers.resolve("curator-message-" + story.kourier), DemoMail.message(story.kourier, story.subject, story.sender,
+                Instant.parse(story.trail.getFirst().get("at").asString()), story.round, story.commits - fewer));
+        if (story.subject.equals(DemoMail.PICTURES)) {
+            Files.writeString(answers.resolve("curator-pictures-" + story.kourier), DemoMail.pictures(story.kourier));
+        }
     }
 
     private Path answers(String station) {
@@ -572,6 +578,8 @@ final class DemoHome {
         Files.writeString(command, """
                 #!/bin/sh
                 # Prints the answer an invented station gives: --station <name> <question> [<kourier>]
+                # A test can hold the answers to a question back with a file.
+                while [ -f "$(dirname "$0")/../answers/hold-$3" ]; do sleep 0.1; done
                 file="$(dirname "$0")/../answers/$2/$3${4:+-$4}"
                 if [ -f "$file" ]; then exec cat "$file"; fi
                 echo "This is an invented station. It answers only what the Kourier Overview asks." >&2

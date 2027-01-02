@@ -5,7 +5,7 @@ kourier is, how long it has waited and for whom, what is stuck, and what persons
 the process names. A person can put kouriers into projects and into dual reviews there, and sees what
 holds those up.
 
-The card is named **Kourier Overview** in the add menu of a journal. It changes nothing at a station.
+The card is named **Kourier Overview** in the add menu of a journal. It changes no kourier, no decision and no mail.
 A decision is made in the Kouriers window of
 [komet-kourier-plugin](https://github.com/komet-plugins/komet-kourier-plugin), which this card opens. That
 window has what waits at all the stations it reads, in one list. A person can turn a station off there,
@@ -26,7 +26,8 @@ them, and the numbers are not complete. Below are six pages:
 
 - **Kouriers**: one row for each, the longest waiting first. Beside the list is the way of the
   chosen one: its place in the process, what keeps it from going on, how long it waited for persons
-  and for the services, what the person chose, and everything that was done to it.
+  and for the services, what the person chose, and everything that was done to it. **Open** shows what the
+  kourier carries. See below.
 - **Projects**: the person's projects, what is to be done next so that they go on, and whether a person
   or a step holds them up. See below.
 - **Dual review**: items that two persons review, each without knowing the other's answer, and that a
@@ -39,6 +40,32 @@ them, and the numbers are not complete. Below are six pages:
 - **Choices**: what persons answered. A decision a person picked from the list, such as "Mark as
   junk", is marked where the process has no step for it.
 - **Stations**: whether each station runs, when it last worked and what it could not do.
+
+## Opening a kourier
+
+**Open**, a double click on a row, or Return opens the chosen kourier. It takes the place of the list, and its way
+stays beside it. **Previous** and **Next** go through the list as it is narrowed, and **List** or Escape goes back to it.
+
+- **Message** is the message as its sender designed it, or as plain text, with the pictures it carries. Pictures
+  that are on a server are not loaded from here, and attachments are named and not opened.
+- **Process** is the process as a drawing, with the steps that were done, the one the kourier is at, and the
+  word for what was decided.
+
+Nothing can be decided, marked as done or loaded from here. The message is asked of a station that holds it when it is
+opened, this Mac's first, and the next one is asked when one does not give it. It is kept no longer than it is shown.
+A kourier that goes elsewhere while it is open stays open, and the card says that the list does not show it any more.
+
+Above the text of a message a line counts the rounds and the entries (commits) of its kourier. Of a review that was
+answered while the other one is out, it counts only up to the answer. The drawing has
+nothing of what was answered: of a decided one it shows that the person decided, and when, and every later step as still
+ahead. The message of one of two reviews is not shown while the card does not know what was done to it, because the number
+of its entries could tell an answer. That is so when its way was not read, and when its station's software is too old to
+tell it. The list does not show that number then either. The card says which it is, in the same words whether the review was
+answered or not. The message opens as soon as the card can read what was done to it, or else when both reviews are in.
+
+Everybody who can see a kourier in the list can open it. There is no sign-in yet. The card asks in one place whether a
+person may see what a kourier carries, and that is where a check will go. It needs one at the stations too: a
+station's command answers everybody who can run it.
 
 ## What counts as stuck
 
@@ -135,15 +162,16 @@ read is put aside as `seen-1.json`, and a new one is begun.
 
 ## What the plugin does and does not do
 
-- It asks each station through the station's own command, and gives it only words that ask. It
-  changes nothing at a station.
+- It asks each station through the station's own command, and gives it only words that ask. It changes no kourier, no
+  decision and no mail. When it asks for the pictures of a message, a station can write down the name of its mail
+  service, which it works out from its own messages.
 - It writes only its own files, above, and an empty one beside them, `lock`, which keeps two Komets from
   writing at the same time.
 - Nothing of a message is written to the knowledge base, to Komet's preferences or to its log, and
-  nothing of a message is given to the Komet Assistant.
+  nothing of a message is given to the Komet Assistant. A message is on the screen while it is open, and nowhere else.
 - It reads the stations when the card opens, every five minutes after that, and when a person
   presses Refresh. Of the kouriers that are decided, it reads the way of the 200 changed last at
-  each station, and those a project or a dual review needs, and says how many it left out. "Read at" is the time that reading began.
+  each station, and those a project or a dual review needs and those a person opened, and says how many it left out. "Read at" is the time that reading began.
 - When a station does not answer, the card asks it nothing more in that reading. Kouriers that only that
   station holds are missing until it answers again. One that waits for a person there can show as with the
   services, and one that was marked done there as not carried out. The card says so.

@@ -76,7 +76,7 @@ final class OverviewReading {
     private final Supplier<KourierPluginContext> context;
     private final Function<KourierPluginContext, StationReader> readers;
     private final Supplier<Instant> clock;
-    /** The kouriers a project or a dual review needs. Their ways are read however old they are. */
+    /** The kouriers a project or a dual review needs, and those a person opened. Their ways are read however old they are. */
     private Set<String> needed = Set.of();
 
     private final ReadOnlyObjectWrapper<Overview> overview = new ReadOnlyObjectWrapper<>(Overview.NOTHING);

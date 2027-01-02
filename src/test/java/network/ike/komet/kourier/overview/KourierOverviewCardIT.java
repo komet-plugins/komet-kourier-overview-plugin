@@ -160,6 +160,8 @@ class KourierOverviewCardIT extends CardInAWindow {
             list(card).getSelectionModel().select(0);
             return List.copyOf(list(card).getItems());
         });
+        press(card, "overviewOpen");
+        KourierOpenedIT.awaitLine(card, "From  ");
         press(card, "overviewPageWAITS");
         Headless.onFx(() -> {
             card.save();

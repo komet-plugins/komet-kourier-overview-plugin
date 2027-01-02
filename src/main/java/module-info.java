@@ -20,7 +20,7 @@
  * process names.
  *
  * <p>A person can put kouriers into projects and dual reviews. The card keeps those in files of its own. It asks each
- * station through the station's command, and changes nothing there; a decision is made in a window of the
+ * station through the station's command, and changes no kourier, decision or mail there; a decision is made in a window of the
  * Kourier plugin, which this card opens. Nothing of a message
  * is written to the knowledge base, to Komet's preferences or to its log, and nothing of a message
  * is given to the Komet Assistant (IKE-Network/ike-issues#1506).

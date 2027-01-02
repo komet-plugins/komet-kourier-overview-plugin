@@ -584,6 +584,54 @@ class BoardTest {
         told.forEach(one -> assertEquals(told.getFirst(), one));
     }
 
+    /**
+     * Where the stations do not tell what was done to a review, it can have a pick that is not recorded. Nothing tells how many
+     * entries it has then, whether it was answered or not: a yes would have settled it.
+     */
+    @Test
+    void theEntriesOfAReviewWhoseWayIsNotKnownAreNotTold() {
+        for (boolean wayless : new boolean[] {true, false}) {
+            Fleet fleet = new Fleet("desk", "lab", "clinic");
+            for (String station : List.of("desk", "lab", "clinic")) {
+                if (wayless) {
+                    fleet.wayless(station);
+                } else {
+                    fleet.trailless(station);
+                }
+            }
+            fleet.asked("a1", "lab", 5).picked(1, "Mark as junk");
+            fleet.asked("a2", "clinic", 5);
+            fleet.asked("other", "lab", 5);
+            List<Tracked> told = board(fleet, leads(review("a", "a1", "a2"))).overview().kouriers();
+            assertEquals(3, told.size());
+            for (Tracked one : told) {
+                boolean review = !one.listing().kourier().equals("other");
+                assertEquals(review, one.untraced());
+                assertEquals(!review, one.listing().written() > 0);
+                assertTrue(one.copies().stream().allMatch(copy -> !review == copy.listing().written() > 0), one.toString());
+                assertTrue(one.telling().stream().allMatch(copy -> !review == copy.listing().written() > 0), one.toString());
+                assertTrue(!review || one.hindrances().stream().noneMatch(hindrance -> hindrance.why().contains("entr")), one.hindrances().toString());
+                assertFalse(one.passage().toString().contains("recording"), one.passage().toString());
+            }
+        }
+    }
+
+    /** No station lets the services decide alone today. Should one do so, it tells as little as a person's answer. */
+    @Test
+    void whatTheServicesDecideOnAReviewIsHiddenToo() {
+        List<String> told = new ArrayList<>();
+        for (String answer : List.of("Archive mail", "Mark as junk")) {
+            Fleet fleet = new Fleet("desk", "lab", "clinic");
+            fleet.asked("a1", "lab", 5).byServices(1, answer);
+            fleet.asked("a2", "clinic", 5);
+            Overview shown = board(fleet, leads(review("a", "a1", "a2"))).overview();
+            assertTrue(shown.kouriers().stream().filter(one -> one.listing().kourier().equals("a1")).findFirst().orElseThrow().hidden());
+            told.add(shown.kouriers().toString());
+        }
+        assertEquals(told.getFirst(), told.getLast());
+        assertFalse(told.getFirst().contains("decided"), told.getFirst());
+    }
+
     /** The station where it was answered is too old to say by whom, and another one tells. */
     @Test
     void whoAnsweredIsKnownFromAnyStation() {

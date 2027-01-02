@@ -42,12 +42,13 @@ import java.util.stream.Collectors;
  *                   from where it is, or when that was not read
  * @param choices    what a person answered on it
  * @param hindrances what keeps it from going on, or soon will
+ * @param quiet      whether it is one of two reviews of which no answer may be told yet, whether there is one or not
  * @param hidden     whether a person has answered on it and what the answer is may not be told yet; the other
  *                   parts then have nothing of it
  */
 public record Tracked(Listing listing, List<Copy> copies, List<Copy> telling, Optional<Passage> passage,
                       List<Wait> waits, Optional<Wait> now, List<Choice> choices, List<Hindrance> hindrances,
-                      boolean hidden) {
+                      boolean quiet, boolean hidden) {
 
     /**
      * How long the services may write nothing before the kourier counts as stuck. They answer within
@@ -108,12 +109,14 @@ public record Tracked(Listing listing, List<Copy> copies, List<Copy> telling, Op
                 .map(wait -> stopped(listing, wait, copies, readings, quiet) ? waiting(Stage.STOPPED, wait.from()) : wait);
         List<Hindrance> hindrances = hindrances(listing, copies, now, changed, readings, at, read);
         return new Tracked(listing, copies, telling, passage, over, now,
-                passage.map(Choice::of).orElse(List.of()), hindrances, false);
+                passage.map(Choice::of).orElse(List.of()), hindrances, false, false);
     }
 
     /**
      * The same kourier with nothing in it of what a person answered. That somebody answered stays, with who
-     * and when. A kourier no person has answered on stays as it is.
+     * and when. A kourier no person has answered on stays as it is, as far as that is known: where its way was not
+     * read, or its station does not tell what was done to it, it may have been answered. So each is marked, and such a
+     * one is told without the number of its entries.
      *
      * <p>An accepted recommendation tells the answer as well as its name does, and so does a kourier that is
      * not followed any further, or that ended with nothing decided. So all that came after the first
@@ -124,8 +127,15 @@ public record Tracked(Listing listing, List<Copy> copies, List<Copy> telling, Op
      */
     public Tracked withoutAnswer() {
         boolean over = listing.standing().over();
-        if (!over && passage.map(Passage::trail).orElse(List.of()).stream().noneMatch(Tracked::byPerson)) {
-            return this;
+        List<Passage.Act> read = passage.map(Passage::trail).orElse(List.of());
+        if (!over && read.isEmpty()) {
+            // A yes settles a kourier. So on one that is not decided the entries of an answer tell that it was none.
+            return new Tracked(withoutDecision(listing, listing.lastChange()), withoutEntries(copies), withoutEntries(telling),
+                    passage.map(one -> one.withoutAnswer(false, false)), waits, now, List.of(),
+                    hindrances.stream().filter(hindrance -> hindrance.kind().stuck()).toList(), true, false);
+        }
+        if (!over && read.stream().noneMatch(Tracked::byPerson)) {
+            return new Tracked(listing, copies, telling, passage, waits, now, choices, hindrances, true, false);
         }
         // The other warnings of one that is not decided yet have the number of its entries.
         List<Hindrance> told = hindrances.stream()
@@ -137,7 +147,17 @@ public record Tracked(Listing listing, List<Copy> copies, List<Copy> telling, Op
         return new Tracked(withoutDecision(listing, last), withoutDecision(copies, last), withoutDecision(telling, last), way,
                 waits.stream().filter(wait -> wait.stage() != Stage.CARRY && wait.stage() != Stage.RECORD).toList(),
                 over ? Optional.empty() : now.map(wait -> services ? waiting(Stage.RECOMMEND, answered().orElse(wait.from())) : wait),
-                List.of(), told, true);
+                List.of(), told, true, true);
+    }
+
+    /**
+     * Whether it is one of two reviews of which no answer may be told, and it is not known what was done to it. Nothing of
+     * it may be shown then that would tell whether there is an answer.
+     *
+     * @return true when its way was not read, and when its station does not tell
+     */
+    public boolean untraced() {
+        return quiet && passage.map(Passage::trail).orElse(List.of()).isEmpty();
     }
 
     /** When a person answered last. */
@@ -147,6 +167,10 @@ public record Tracked(Listing listing, List<Copy> copies, List<Copy> telling, Op
 
     private static boolean byPerson(Passage.Act act) {
         return act.by().map(Doer::person).orElse(false);
+    }
+
+    private static List<Copy> withoutEntries(List<Copy> copies) {
+        return copies.stream().map(copy -> new Copy(copy.station(), withoutDecision(copy.listing(), copy.listing().lastChange()))).toList();
     }
 
     private static List<Copy> withoutDecision(List<Copy> copies, Instant last) {

@@ -114,7 +114,8 @@ public final class KourierOverviewCard extends AbstractHostCard {
             CuratorClient.Runner runner = CuratorClient.processes(WITHIN);
             return new StationReader(new CuratorClient(context.home(), runner), runner);
         }, Instant::now);
-        view = new OverviewView(reading, new Projects(KourierHome::folder, Instant::now), this::openDecisions);
+        view = new OverviewView(reading, new Projects(KourierHome::folder, Instant::now),
+                new Examiner(KourierHome.folder(), CuratorClient.processes(WITHIN)), this::openDecisions);
         view.show(page);
         setCardContent(view);
         reading.start();

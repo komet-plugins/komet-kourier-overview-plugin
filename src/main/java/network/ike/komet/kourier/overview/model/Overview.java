@@ -161,6 +161,18 @@ public record Overview(Instant at, List<StationReading> stations, List<Tracked> 
     }
 
     /**
+     * Whether a kourier's way is missing because it is being read just now. A reading tells a kourier that was changed
+     * before it has the way.
+     *
+     * @param kourier the kourier
+     * @return false when its way is there, and when nobody is asking for it
+     */
+    public boolean coming(Tracked kourier) {
+        return kourier.passage().isEmpty()
+                && holders(kourier).stream().anyMatch(gaps -> gaps.coming().contains(kourier.listing().kourier()));
+    }
+
+    /**
      * The same overview without some of the kouriers.
      *
      * @param gone those kouriers
@@ -289,8 +301,7 @@ public record Overview(Instant at, List<StationReading> stations, List<Tracked> 
     }
 
     private boolean isComing(Tracked kourier) {
-        return wayMissing(kourier)
-                && holders(kourier).stream().anyMatch(gaps -> gaps.coming().contains(kourier.listing().kourier()));
+        return wayMissing(kourier) && coming(kourier);
     }
 
     /** Whether nothing is known of the way of a decided kourier. One a person dismissed is known to be finished. */

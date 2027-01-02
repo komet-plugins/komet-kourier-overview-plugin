@@ -21,6 +21,7 @@ import dev.ikm.tinkar.events.Subscriber;
 import javafx.scene.Scene;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableView;
 import javafx.stage.Stage;
 import network.ike.komet.kourier.overview.model.Overview;
 import network.ike.komet.kourier.overview.model.Place;
@@ -45,6 +46,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -59,6 +61,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * does not answer, and none.
  */
 class KourierOverviewStationIT extends CardInAWindow {
+
+    /** Opens nothing: these views are of stations whose kouriers have no message. */
+    private static final Examiner NOBODY = new Examiner(Path.of("/home/of/nobody"), (line, input) -> {
+        throw new IOException("There is nothing to open.");
+    });
 
     /** The whole way from a person's pick from the list to what the card tells of it, through a real station. */
     @Test
@@ -94,6 +101,19 @@ class KourierOverviewStationIT extends CardInAWindow {
             assertEquals(!older, words(view(card).lookup("#overviewAnswers")).contains("Mark as junk"));
             return null;
         });
+
+        // It can be opened, and nothing can be said about it from here.
+        press(card, "overviewPageKOURIERS");
+        KourierOpenedIT.select(card, picked.subject());
+        press(card, "overviewOpen");
+        KourierOpenedIT.awaitLine(card, "written by the kourier station to try itself out");
+        picture(card, "opened-real-message");
+        press(card, "overviewOpenedPROCESS");
+        KourierOpenedIT.awaitLine(card, "the kourier is here");
+        assertTrue(Headless.onFx(() -> KourierOpenedIT.read(card)).stream().noneMatch(line -> line.startsWith("Mark as")),
+                "a station that settles takes a person's word, but not from here");
+        picture(card, "opened-real-process");
+        press(card, "overviewBack");
 
         // A decision made elsewhere shows when the card reads again.
         Desk.Waiting other = station.waiting().waiting().getFirst();
@@ -271,7 +291,7 @@ class KourierOverviewStationIT extends CardInAWindow {
                     .replace(",\"listed\":\"waiting\"", ""), "");
         }, Instant::now);
         OverviewView view = Headless.onFx(() -> {
-            OverviewView made = new OverviewView(reading, new Projects(() -> root.resolve("no-projects"), Instant::now), () -> { });
+            OverviewView made = new OverviewView(reading, new Projects(() -> root.resolve("no-projects"), Instant::now), NOBODY, () -> { });
             reading.start();
             return made;
         });
@@ -322,7 +342,7 @@ class KourierOverviewStationIT extends CardInAWindow {
                     + "\"listed\":\"decided\"}]}", "");
         }, Instant::now);
         OverviewView view = Headless.onFx(() -> {
-            OverviewView made = new OverviewView(reading, new Projects(() -> root.resolve("no-projects"), Instant::now), () -> { });
+            OverviewView made = new OverviewView(reading, new Projects(() -> root.resolve("no-projects"), Instant::now), NOBODY, () -> { });
             Stage stage = new Stage();
             stage.setScene(new Scene(made, 1200, 700));
             stage.show();
@@ -384,7 +404,7 @@ class KourierOverviewStationIT extends CardInAWindow {
                             "\"kourier\":\"" + line.getLast() + "\""), "");
         }, Instant::now);
         OverviewView view = Headless.onFx(() -> {
-            OverviewView made = new OverviewView(reading, new Projects(() -> root.resolve("no-projects"), Instant::now), () -> { });
+            OverviewView made = new OverviewView(reading, new Projects(() -> root.resolve("no-projects"), Instant::now), NOBODY, () -> { });
             reading.start();
             return made;
         });
@@ -400,6 +420,55 @@ class KourierOverviewStationIT extends CardInAWindow {
             slow.countDown();
             Headless.onFx(() -> {
                 view.close();
+                return null;
+            });
+        }
+    }
+
+    /** The way of a kourier decided long ago is not read, until a person opens it. */
+    @Test
+    void openingAnOldOneReadsItsWay() throws Exception {
+        int held = OverviewReading.DECIDED + 5;
+        AtomicInteger readings = new AtomicInteger();
+        OverviewReading reading = readings((line, input) -> line.get(3).equals("kouriers")
+                ? new CuratorClient.Answer(0, line.get(2).equals("studio") ? "[]" : IntStream.range(0, held).mapToObj(one -> "{\"kourier\":\""
+                        + new UUID(0, one) + "\",\"subject\":\"S" + one + "\",\"sender\":\"X\",\"state\":\"SETTLED\",\"commits\":7,\"hopBudget\":40,"
+                        + "\"rounds\":1,\"heads\":1,\"lastChange\":\"" + Instant.parse("2026-12-31T10:00:00Z").minusSeconds(one) + "\"}")
+                        .collect(Collectors.joining(",", "[", "]")), "")
+                : new CuratorClient.Answer(0, answer(line).out().replaceFirst("\"kourier\":\"[^\"]*\"", "\"kourier\":\"" + line.getLast() + "\""), ""),
+                Instant::now, readings::incrementAndGet);
+        OverviewView view = Headless.onFx(() -> {
+            OverviewView made = new OverviewView(reading, new Projects(() -> root.resolve("no-projects"), Instant::now), NOBODY, () -> { });
+            Stage stage = new Stage();
+            stage.setScene(new Scene(made, 1200, 700));
+            stage.show();
+            reading.start();
+            return made;
+        });
+        try {
+            Headless.await("the first reading", () -> !reading.busy().get() && reading.overview().get().beyond() == 5);
+            assertEquals(1, readings.get());
+            String old = new UUID(0, held - 2).toString();
+            Headless.onFx(() -> {
+                @SuppressWarnings("unchecked")
+                TableView<Tracked> list = (TableView<Tracked>) view.lookup("#overviewKouriers");
+                list.getSelectionModel().select(list.getItems().stream().filter(one -> one.listing().kourier().equals(old)).findFirst().orElseThrow());
+                assertTrue(list.getSelectionModel().getSelectedItem().passage().isEmpty());
+                ((ButtonBase) view.lookup("#overviewOpen")).fire();
+                return null;
+            });
+            Headless.await("its way", () -> !reading.busy().get() && reading.overview().get().byId().get(old).passage().isPresent());
+            assertEquals(4, (int) Headless.onFx(() -> reading.overview().get().beyond()));
+            Headless.onFx(() -> {                                   // the one before it has its way, so nothing more is read
+                ((ButtonBase) view.lookup("#overviewPrevious")).fire();
+                assertFalse(reading.busy().get());
+                return null;
+            });
+            assertEquals(2, readings.get());
+        } finally {
+            Headless.onFx(() -> {
+                view.close();
+                view.getScene().getWindow().hide();
                 return null;
             });
         }
@@ -558,7 +627,7 @@ class KourierOverviewStationIT extends CardInAWindow {
             }
         });
         OverviewView view = Headless.onFx(() -> {
-            OverviewView made = new OverviewView(reading, new Projects(() -> root.resolve("no-projects"), Instant::now), () -> { });
+            OverviewView made = new OverviewView(reading, new Projects(() -> root.resolve("no-projects"), Instant::now), NOBODY, () -> { });
             reading.start();
             return made;
         });

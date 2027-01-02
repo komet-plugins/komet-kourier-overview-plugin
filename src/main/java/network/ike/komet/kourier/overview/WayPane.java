@@ -47,24 +47,31 @@ import java.util.function.BiConsumer;
 final class WayPane extends ScrollPane {
 
     private final VBox head = new VBox(6);
+    private final Button open = Form.button("Open", "overviewOpen");
     private final Button decide = new Button("Decide in " + DecisionWindow.HERE.title());
     private final Button need = new Button("Add to a project…");
-    private final FlowPane buttons = new FlowPane(8, 8, decide, need);
+    private final FlowPane buttons = new FlowPane(8, 8, open, decide, need);
     private final VBox rest = new VBox(6);
     private VBox filling = head;
     private String shown = "";
     private Tracked kourier;
+    private Overview overview;
+    /** Whether the steps are drawn beside this pane, so that they are not told here too. */
+    private boolean stepsBeside;
 
     /**
      * Makes the pane, with no kourier in it.
      *
+     * @param openKourier   opens the kourier, to see what it carries
      * @param openDecisions opens the window a person decides in
      * @param addToProject lets a person say which activity needs a kourier; it is given the button too that was pressed
      */
-    WayPane(Runnable openDecisions, BiConsumer<Tracked, Node> addToProject) {
+    WayPane(Runnable openKourier, Runnable openDecisions, BiConsumer<Tracked, Node> addToProject) {
         setId("overviewWay");
         getStyleClass().add("overview-way");
-        // The button stays while what is around it is made anew, so that it keeps the keyboard and a press.
+        // The buttons stay while what is around it is made anew, so that they keep the keyboard and a press.
+        open.setTooltip(new Tooltip("Shows its message, and its process as a drawing."));
+        open.setOnAction(event -> openKourier.run());
         decide.setId("overviewDecide");
         decide.getStyleClass().add("discard-all-button");
         decide.setTooltip(new Tooltip(DecisionWindow.HERE.hint()));
@@ -84,6 +91,10 @@ final class WayPane extends ScrollPane {
 
     /** Shows no kourier. */
     void clear() {
+        Node owner = getScene() == null ? null : getScene().getFocusOwner();
+        if (owner != null && buttons.getChildren().contains(owner)) {
+            requestFocus();                                         // the button goes, and the keyboard would leave the card with it
+        }
         empty("");
         kourier = null;
         canDecide(false);
@@ -103,12 +114,29 @@ final class WayPane extends ScrollPane {
         }
     }
 
+    /**
+     * Says what of the kourier is open beside this pane.
+     *
+     * @param opened whether it is open
+     * @param steps  whether its process is drawn there
+     */
+    void beside(boolean opened, boolean steps) {
+        Form.shown(open, !opened);
+        if (stepsBeside != steps) {
+            stepsBeside = steps;
+            if (kourier != null) {
+                show(kourier, overview);
+            }
+        }
+    }
+
     private void canDecide(boolean can) {
         decide.setVisible(can);
         decide.setManaged(can);
     }
 
     void show(Tracked kourier, Overview overview) {
+        this.overview = overview;
         Instant now = overview.at();
         empty(kourier.listing().kourier());
         add(line(kourier.listing().subject().isBlank() ? "(No subject)" : kourier.listing().subject(), "overview-way-title"));
@@ -132,11 +160,19 @@ final class WayPane extends ScrollPane {
                     + " cannot be marked done."));
         }
         if (kourier.passage().isEmpty()) {
-            add(line("Its way through the process was not read.", "overview-detail"));
+            add(line(overview.coming(kourier) ? "Its way through the process is being read." : "Its way through the process was not read.",
+                    "overview-detail"));
             return;
         }
         Passage passage = kourier.passage().get();
-        steps(passage, now);
+        if (!stepsBeside) {
+            steps(passage, now);
+        } else if (passage.steps().stream().anyMatch(step -> step.how().equals(Passage.RECORDING))) {
+            add(line("The answer is being recorded."));             // the drawing has no word for it
+        }
+        if (!passage.note().isEmpty()) {
+            add(line(passage.note(), "overview-detail"));
+        }
         waited(kourier, now);
         choices(kourier, now);
         trail(passage, now);
@@ -162,7 +198,7 @@ final class WayPane extends ScrollPane {
                 name.getStyleClass().add("overview-detail");
             }
             String said = switch (step.state()) {
-                case HERE, AHEAD -> step.how().equals("recording") ? "being recorded"
+                case HERE, AHEAD -> step.how().equals(Passage.RECORDING) ? "being recorded"
                         : step.state() == Passage.State.HERE ? "now" : "";
                 case PASSED_BY -> "passed by";
                 default -> step.at().map(at -> Say.time(at, now)).orElse("");
@@ -170,9 +206,6 @@ final class WayPane extends ScrollPane {
             grid.addRow(row++, mark, name, when(said));
         }
         add(grid);
-        if (!passage.note().isEmpty()) {
-            add(line(passage.note(), "overview-detail"));
-        }
     }
 
     /** How long the kourier waited for persons and for the services, as one bar with its two lengths. */

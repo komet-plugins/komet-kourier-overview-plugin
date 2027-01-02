@@ -26,25 +26,34 @@ import javafx.scene.control.Label;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import network.ike.komet.kourier.overview.model.Choice;
 import network.ike.komet.kourier.overview.model.Lengths;
 import network.ike.komet.kourier.overview.model.Overview;
 import network.ike.komet.kourier.overview.model.Place;
 import network.ike.komet.kourier.overview.model.Tracked;
+import network.ike.kourier.curator.view.KourierPane;
 
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalLong;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
-/** The kouriers, one a row and the longest waiting first, beside the way of the chosen one. */
+/**
+ * The kouriers, one a row and the longest waiting first, beside the way of the chosen one. A person can open the chosen
+ * one. What it carries takes the place of the list then, and they can go through the list with it.
+ */
 final class KouriersPage extends BorderPane {
 
     /** The least width the list has beside a kourier's way: the four columns that tell most fit in it. */
@@ -62,21 +71,46 @@ final class KouriersPage extends BorderPane {
     private final HBox narrowed;
     private final WayPane way;
     private final Panel beside;
-    private final Consumer<Narrowing> told;
+    private final Around around;
+    private final BorderPane list = new BorderPane(table);
+    private final OpenedPane opened;
+    /** The list, or the opened kourier in its place. */
+    private final StackPane left = new StackPane(list);
+    /** Whether the chosen kourier is open. */
+    private boolean open;
+    /** The row of the chosen kourier, or the one it had last. */
+    private int row;
     private Narrowing narrowing = Narrowing.NONE;
     private Overview overview = Overview.NOTHING;
     private String chosen = "";
 
+    /** What is around this page. */
+    interface Around {
+
+        /** Opens the window a person decides in. */
+        void decide();
+
+        /** Is told what the list is narrowed to, each time that changes. */
+        void narrowed(Narrowing to);
+
+        /** Is told that a kourier was opened, or that the list is shown again. */
+        void openChanged();
+
+        /** Is told of a kourier that is open though its way was not read. */
+        void needsWay(String kourier);
+    }
+
     /**
      * Makes the page.
      *
-     * @param openDecisions opens the window a person decides in
-     * @param told          is told what the list is narrowed to, each time that changes
-     * @param projects      the projects a kourier can be put into
+     * @param around   what is around it
+     * @param projects the projects a kourier can be put into
+     * @param examiner gives what a kourier carries
      */
-    KouriersPage(Runnable openDecisions, Consumer<Narrowing> told, Projects projects) {
-        this.told = told;
-        way = new WayPane(openDecisions, (kourier, pressed) -> open(new NeedForm(projects, kourier), pressed));
+    KouriersPage(Around around, Projects projects, Examiner examiner) {
+        this.around = around;
+        opened = new OpenedPane(examiner, this::beside, this::close, this::go);
+        way = new WayPane(this::open, around::decide, (kourier, pressed) -> open(new NeedForm(projects, kourier), pressed));
         beside = new Panel(way);
         Hyperlink all = new Hyperlink("Show all");
         all.setId("overviewShowAll");
@@ -91,7 +125,8 @@ final class KouriersPage extends BorderPane {
         table.getStyleClass().add("overview-list");
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         TableColumn<Tracked, Tracked> entries = column("Entries", 66,
-                Comparator.comparing(kourier -> kourier.hidden() ? -1 : kourier.listing().written()), KouriersPage::entries);
+                Comparator.comparing(kourier -> kourier.hidden() || kourier.untraced() ? -1 : kourier.listing().written()),
+                KouriersPage::entries);
         TableColumn<Tracked, Tracked> stations = column("Station", 70, Comparator.comparing(Tracked::stations),
                 KouriersPage::stations);
         TableColumn<Tracked, Tracked> where = column("Where", 192, Comparator.comparing(Tracked::place), KouriersPage::where);
@@ -113,14 +148,29 @@ final class KouriersPage extends BorderPane {
         table.getSelectionModel().selectedItemProperty().subscribe(kourier -> {
             if (kourier != null) {
                 chosen = kourier.listing().kourier();
-                way.show(kourier, overview);
+                row = table.getSelectionModel().getSelectedIndex();
+                show(kourier, true);
+            }
+        });
+        table.setRowFactory(made -> {
+            TableRow<Tracked> each = new TableRow<>();
+            each.setOnMouseClicked(event -> {
+                if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2 && !each.isEmpty()) {
+                    open();
+                }
+            });
+            return each;
+        });
+        table.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ENTER && table.getSelectionModel().getSelectedItem() != null) {
+                open();
+                event.consume();
             }
         });
 
-        BorderPane list = new BorderPane(table);
         list.setTop(narrowed);
-        list.setMinWidth(LEAST);
-        SplitPane split = new SplitPane(list, beside);
+        left.setMinWidth(LEAST);
+        SplitPane split = new SplitPane(left, beside);
         split.setDividerPositions(0.66);
         setCenter(split);
         narrow(Narrowing.NONE);
@@ -128,6 +178,90 @@ final class KouriersPage extends BorderPane {
 
     private void open(Form form, Node pressed) {
         beside.open(form, pressed);
+    }
+
+    /** Opens the chosen kourier. */
+    private void open() {
+        if (!open && table.getSelectionModel().getSelectedItem() == null) {
+            choose(chosen);                                         // a click can take the choice from the row, and its way is still there
+        }
+        Tracked kourier = table.getSelectionModel().getSelectedItem();
+        if (kourier == null || open) {
+            return;
+        }
+        open = true;
+        row = table.getSelectionModel().getSelectedIndex();         // it has another one since the list was sorted
+        show(kourier, true);
+        left.getChildren().setAll(opened);
+        around.openChanged();
+        opened.begin();
+    }
+
+    /** Goes back to the list, with the kourier chosen that was open, or the one in its row now. */
+    void close() {
+        closeOpened();
+        if (table.getSelectionModel().getSelectedItem() == null) {
+            if (rows.isEmpty()) {
+                way.clear();
+            } else {
+                table.getSelectionModel().select(Math.min(row, rows.size() - 1));
+            }
+        }
+        reveal(table.getSelectionModel().getSelectedIndex());
+        Platform.runLater(table::requestFocus);
+    }
+
+    private void closeOpened() {
+        if (open) {
+            open = false;
+            opened.empty();
+            left.getChildren().setAll(list);
+            beside();
+            around.openChanged();
+        }
+    }
+
+    /** Goes one kourier on in the list, or one back. Where the open one has left the list, the next one is in its row. */
+    private void go(int by) {
+        boolean there = table.getSelectionModel().getSelectedItem() != null;
+        int to = by > 0 && !there ? row : row + by;
+        if (to >= 0 && to < rows.size()) {
+            table.getSelectionModel().select(to);
+        }
+    }
+
+    /**
+     * Shows a kourier's way, and what it carries when it is open.
+     *
+     * @param kourier the kourier
+     * @param there   whether the list has it
+     */
+    private void show(Tracked kourier, boolean there) {
+        if (open) {
+            boolean coming = overview.coming(kourier);
+            opened.show(kourier, coming, new OpenedPane.Row(there ? row : -1, rows.size(), row > 0,
+                    there ? row + 1 < rows.size() : row < rows.size()));
+            if (kourier.passage().isEmpty() && !coming) {
+                around.needsWay(kourier.listing().kourier());
+            }
+        }
+        beside();
+        way.show(kourier, overview);
+    }
+
+    /** Whether a kourier is open, in the place of the list. */
+    boolean isOpen() {
+        return open;
+    }
+
+    /** Tells the way beside it what is open. */
+    private void beside() {
+        way.beside(open, open && opened.part() == KourierPane.Part.PROCESS && opened.drawsProcess());
+    }
+
+    /** Ends what the page asks stations. */
+    void end() {
+        opened.close();
     }
 
     private Duration length(Tracked kourier) {
@@ -195,7 +329,7 @@ final class KouriersPage extends BorderPane {
     }
 
     private static Node entries(Tracked kourier) {
-        if (kourier.hidden()) {
+        if (kourier.hidden() || kourier.untraced()) {
             return text("");                                        // a choice from the list takes more entries than a yes
         }
         OptionalLong left = kourier.listing().left();
@@ -211,31 +345,35 @@ final class KouriersPage extends BorderPane {
         return marks;
     }
 
-    /** Shows some of the kouriers, or all. */
+    /** Shows some of the kouriers, or all. The list is shown then, and not the kourier that was open. */
     void narrow(Narrowing wanted) {
+        closeOpened();
         narrowing = wanted;
         only.setText(wanted.words());
         boolean some = !wanted.words().isEmpty();
         narrowed.setVisible(some);
         narrowed.setManaged(some);
-        told.accept(wanted);
+        around.narrowed(wanted);
         fill();
     }
 
     /** Chooses the kourier of a UUID, when the list shows it. */
     void choose(String kourier) {
-        for (int row = 0; row < table.getItems().size(); row++) {
-            if (table.getItems().get(row).listing().kourier().equals(kourier)) {
-                int chosenRow = row;
-                table.getSelectionModel().select(row);
-                Platform.runLater(() -> {                           // a page that was not shown yet has no rows to move to
-                    table.applyCss();
-                    table.layout();
-                    table.scrollTo(Math.max(0, chosenRow - 2));
-                });
+        for (int each = 0; each < rows.size(); each++) {
+            if (rows.get(each).listing().kourier().equals(kourier)) {
+                table.getSelectionModel().select(each);
+                reveal(each);
                 return;
             }
         }
+    }
+
+    private void reveal(int chosenRow) {
+        Platform.runLater(() -> {                                   // a page that was not shown yet has no rows to move to
+            table.applyCss();
+            table.layout();
+            table.scrollTo(Math.max(0, chosenRow - 2));
+        });
     }
 
     void show(Overview now) {
@@ -245,7 +383,8 @@ final class KouriersPage extends BorderPane {
 
     /**
      * Fills the list, in the order the person chose. The kourier that was chosen stays chosen while the
-     * list has it. While it does not, no kourier's way is shown: it would look like that of a row.
+     * list has it. While it does not, no kourier's way is shown: it would look like that of a row. One that is open stays
+     * open as long as the card tells of it, also when the list is narrowed to others.
      */
     private void fill() {
         List<Tracked> shown = overview.kouriers().stream().filter(kourier -> narrowing.shows(kourier, overview)).toList();
@@ -254,11 +393,21 @@ final class KouriersPage extends BorderPane {
         table.setPlaceholder(new Label(Say.empty(overview, overview.kouriers().isEmpty() ? "No kouriers."
                 : "No kourier is there now.")));
         table.getSelectionModel().clearSelection();
-        for (int row = 0; row < rows.size(); row++) {
-            if (rows.get(row).listing().kourier().equals(keep)) {
-                table.getSelectionModel().select(row);
+        for (int each = 0; each < rows.size(); each++) {
+            if (rows.get(each).listing().kourier().equals(keep)) {
+                table.getSelectionModel().select(each);
                 return;
             }
+        }
+        row = Math.min(row, rows.size());
+        Optional<Tracked> outside = overview.kouriers().stream().filter(one -> open && one.listing().kourier().equals(keep)).findFirst();
+        if (outside.isPresent()) {
+            show(outside.get(), false);
+            return;
+        }
+        if (open) {
+            opened.gone(new OpenedPane.Row(-1, rows.size(), row > 0, row < rows.size()));
+            beside();
         }
         way.clear();
     }

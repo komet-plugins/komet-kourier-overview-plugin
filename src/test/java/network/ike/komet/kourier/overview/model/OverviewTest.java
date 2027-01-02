@@ -316,6 +316,7 @@ class OverviewTest {
                     new StationReading.Gaps(java.util.Set.of("a"), java.util.Set.of(), false), ""), studio));
             assertEquals(Place.UNREAD, coming.kouriers().getFirst().place());
             assertEquals(1, coming.coming());
+            assertTrue(coming.coming(coming.kouriers().getFirst()));
             assertEquals(0, coming.beyond() + coming.notGiven());
 
             // The person's own station could not be read at all, which the card says.
@@ -564,6 +565,7 @@ class OverviewTest {
         Overview overview = Overview.of(NOW, List.of(new StationReading(DESK, Optional.of(RUNS), settled, Map.of(),
                 new StationReading.Gaps(java.util.Set.of("a"), java.util.Set.of("b"), false), "")));
         assertEquals(1, overview.coming());
+        assertEquals(List.of("a"), overview.kouriers().stream().filter(overview::coming).map(one -> one.listing().kourier()).toList());
         assertEquals(1, overview.beyond(), "only this one would be read by asking for more");
         assertEquals(1, overview.notGiven());
         assertEquals(3, overview.places().get(Place.UNREAD));

@@ -677,3 +677,44 @@
     -fx-min-height: 16;
     -fx-pref-height: 16;
 }
+
+/* ---- An opened kourier ---- */
+
+.overview-opened {
+    -fx-background-color: -uc-surface;
+}
+
+.overview-opened-bar {
+    -fx-alignment: center-left;
+    -fx-padding: 8 10 8 10;
+    -fx-background-color: -uc-surface-tint;
+    -fx-border-color: -uc-line;
+    -fx-border-width: 0 0 1 0;
+}
+
+/* It looks as a button that is turned off, and can have the keyboard: taking it away would give it to another one. */
+.overview-opened-bar .button:end {
+    -fx-opacity: 0.4;
+}
+
+.overview-opened-bar .nav-toggle {
+    -fx-pref-width: -1;
+    -fx-padding: 0.333333em 0.75em 0.333333em 0.75em;
+}
+
+.overview-opened-words {
+    -fx-padding: 16 14 16 14;
+}
+
+.overview-opened-remark {
+    -fx-padding: 6 14 8 14;
+}
+
+.overview-opened .kourier-pane {
+    -fx-border-width: 0;
+}
+
+/* The text wraps, so it has nothing to scroll sideways. JavaFX 27 can leave this bar there after the first layout. */
+.overview-opened .rich-text-area .scroll-bar:horizontal {
+    visibility: hidden;
+}
